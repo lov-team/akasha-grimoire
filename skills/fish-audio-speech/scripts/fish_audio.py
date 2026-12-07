@@ -1098,6 +1098,23 @@ def _stt(
     print(f"OK mode=stt model={args.model} output={output} characters={len(transcript)} chunks={len(chunks)} skipped={len(skipped)} json_saved={bool(args.json_output)}")
 
 
+def _load_fish_align() -> Any:
+    import importlib.util
+
+    module_name = "akasha_grimoire_fish_align"
+    align_path = Path(__file__).resolve().with_name("fish_align.py")
+    existing = sys.modules.get(module_name)
+    if existing is not None and Path(getattr(existing, "__file__", "")).resolve() == align_path:
+        return existing
+    spec = importlib.util.spec_from_file_location(module_name, align_path)
+    if spec is None or spec.loader is None:
+        raise SystemExit(f"fish_align helper not found: {align_path}")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[module_name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
 def _parser() -> argparse.ArgumentParser:
     recharge = _load_akasha_recharge()
     recharge_parent = recharge.recharge_parent_parser()
@@ -1185,6 +1202,7 @@ def _parser() -> argparse.ArgumentParser:
         action="store_true",
         help="confirm irreversible deletion of this private voice model",
     )
+    _load_fish_align().register_align_subparser(subparsers)
     return parser
 
 
@@ -1210,6 +1228,8 @@ def main(argv: list[str] | None = None) -> int:
             raise SystemExit("character and voice must not be empty")
         _bind_character(args)
         return 0
+    if args.command == "align":
+        return int(_load_fish_align().run_align_cli(args))
     base_url = _base_url(args.base_url)
     api_key = _api_key(base_url, args.timeout_seconds)
     recharge = _load_akasha_recharge()

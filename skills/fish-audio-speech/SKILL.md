@@ -1,6 +1,6 @@
 ---
 name: fish-audio-speech
-description: 通过 new-api 调用 Fish Audio 完成 TTS、STT、私人声线克隆与管理，并搜索公开人物/角色声线、绑定角色声线和按角色配音。用户要求 Fish Audio 配音、指定人物或角色声音、搜索声线、声音克隆、参考音频、音频转文字、录音转写或字幕底稿时使用。
+description: 通过 new-api 调用 Fish Audio 完成 TTS、STT、私人声线克隆与管理，搜索公开人物或角色声线并绑定配音，以及基于 fish-transcribe-1 原始 JSON 离线对齐口播字幕与时间轴。用户要求 Fish Audio 配音、指定人物或角色声音、搜索声线、声音克隆、参考音频、音频转文字、录音转写或字幕时间轴对齐时使用。
 ---
 
 # Fish Audio 语音能力
@@ -15,6 +15,7 @@ description: 通过 new-api 调用 Fish Audio 完成 TTS、STT、私人声线克
 - TTS：文本 → 音频。使用公开、私人或显式绑定角色的 `reference_id`，也可提供单次参考音频与对应文本。
 - 情绪与语气：S2.1 使用自然语言控制，CLI 通过 `--style` 自动添加 Fish 的方括号控制指令；同一私人声线可生成中文、英语、日语等多语言试听。
 - STT：音频 → 文本。可选指定语言；只有确实不需要时间戳时才传 `--ignore-timestamps`。
+- 离线字幕对齐（`align`）：校对行稿或 Remotion 草稿时间轴 + `fish-transcribe-1` 原始 JSON → SRT、冻结字幕 JSON 与听审 TSV。纯本地运行，不读取 API key，也不发起网络请求。
 
 需要核对 new-api 与 Fish Audio 的字段映射时，读取 [references/new-api-contract.md](references/new-api-contract.md)。
 
@@ -164,6 +165,40 @@ python3 scripts/fish_audio.py stt ./recording.mp3 \
 Grok 优先使用单声道 MP3，HTTP 200 空响应会以兼容 PCM WAV 重试一次，仍为空则报出可诊断
 错误。`--lyrics-file` 可指定官方歌词/LRC；此时最终文本以原文为准，ASR 仅用于时间和匹配参考。
 完成前不打印转写正文，避免大段内容进入主 Agent 上下文。
+
+## 离线对齐字幕时间轴
+
+拿到锁定音轨的 `fish-transcribe-1` 原始 JSON 后，使用 `align` 子命令做确定性离线对齐。该步骤无需 API key 或网络连接。
+
+按人工校对逐行文稿对齐（每行一条字幕）：
+
+```bash
+python3 scripts/fish_audio.py align ./staging/transcript.json \
+  --script ./subtitles/lines.txt \
+  --audio ./voiceover.wav \
+  --srt-output ./subtitles/captions.srt \
+  --json-output ./subtitles/captions.json \
+  --review-tsv ./subtitles/review.tsv
+```
+
+按 Remotion 草稿时间轴吸附最近词边界：
+
+```bash
+python3 scripts/fish_audio.py align ./staging/transcript.json \
+  --draft-timeline ./subtitles/timeline.json \
+  --fps 30 \
+  --snap-window-sec 0.9 \
+  --max-snap-delta-sec 0.55 \
+  --srt-output ./subtitles/captions.srt \
+  --json-output ./subtitles/captions.json
+```
+
+`align` 执行四项确定性规则：
+
+1. 来源校验：默认要求 `model="fish-transcribe-1"`（仅显式传 `--allow-model` 时放行其他模型），要求 `failures` 与 `skipped_chunks` 为空，拒绝任何含 Whisper 字段（`tokens`、`avg_logprob`、`compression_ratio`、`no_speech_prob`）的顶层或分块 JSON（退出码 `2`），并将分块 `raw_responses` 重定标到单调递增的绝对时间轴，自动剔除重叠窗口内的重复词。也支持未分块的单响应 Fish JSON（含 `duration`、`language_code`、`segments`）。
+2. 中文主字幕标点清理：默认开启 `--clean-punctuation`（可用 `--no-clean-punctuation` 关闭），去除普通停顿逗号与句号，保留并列顿号 `、` 与问号、感叹号、冒号、引号、书名号、括号、破折号，同时保护网址、域名路径、英文点号缩写（如 `U.S.`、`Inc.`）、千分位与小数百分比（如 `1,000.5`、`9.4%`、`.5`）以及英文逗号并列。若顿号出现在句首、句尾、连续重复，或相对原稿丢失并列项之间的顿号，命令报错退出。
+3. 双模式不重叠对齐：`--script` 使用 `difflib.SequenceMatcher(autojunk=False)` 锚定字符区间，应用 `--lead-sec`（默认 `0.06`）、`--tail-sec`（默认 `0.10`）与 `--min-duration-sec`（默认 `0.60`），并将每条结束时间截断至下一条开始之前；`--draft-timeline` 兼容 `scenes[].lines[]`、`lines[]` 或顶层数组，吸附最近词边界并在尾帧撞上下一条前导帧时推迟下一条 `startFrame`，不裁切当前句发音词尾。
+4. 冻结输出合同：`--json-output` 固定输出 `version=1`、`provider="fish.audio"`、`inputSttSha256`、`audioSha256`、`maxSnapDeltaSec` 及逐条 `cues[]`；`--review-tsv` 输出人工听审核对表。
 
 ## 验收
 
