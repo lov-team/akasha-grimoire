@@ -24,6 +24,20 @@ assert SPEC and SPEC.loader
 suno_music = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(suno_music)
 
+_ISOLATED_CONFIG = tempfile.TemporaryDirectory()
+_ENV_PATCH = mock.patch.dict(os.environ, {"AKASHA_CONFIG_DIR": _ISOLATED_CONFIG.name})
+
+
+def setUpModule() -> None:
+    _ENV_PATCH.start()
+    for name in ("OPENAI_API_KEY", "LOVBROWSER_API_KEY", "NEW_API_BASE_URL", "SUNO_BASE_URL"):
+        os.environ.pop(name, None)
+
+
+def tearDownModule() -> None:
+    _ENV_PATCH.stop()
+    _ISOLATED_CONFIG.cleanup()
+
 
 class _SunoHandler(BaseHTTPRequestHandler):
     polls = 0
@@ -111,11 +125,12 @@ class SunoMusicTests(unittest.TestCase):
             self.assertNotIn(secret, str(caught.exception))
 
     def test_base_url_default_and_override_precedence(self) -> None:
-        with mock.patch.dict(os.environ, {}, clear=True):
+        with mock.patch.dict(os.environ, {"AKASHA_CONFIG_DIR": _ISOLATED_CONFIG.name}, clear=True):
             self.assertEqual(suno_music._base_url(None), "https://newapi.1234bot.com/v1")
         with mock.patch.dict(
             os.environ,
             {
+                "AKASHA_CONFIG_DIR": _ISOLATED_CONFIG.name,
                 "OPENAI_BASE_URL": "https://openai.example/v1",
                 "NEW_API_BASE_URL": "https://new-api.example/v1",
             },
