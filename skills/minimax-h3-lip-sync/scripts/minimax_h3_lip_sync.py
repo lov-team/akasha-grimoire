@@ -4,8 +4,11 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
+import math
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -437,6 +440,478 @@ def report_media(path: Path) -> dict[str, Any] | None:
     return media
 
 
+SILENCE_START_RE = re.compile(r"silence_start:\s*(-?\d+(?:\.\d+)?)")
+SILENCE_END_RE = re.compile(r"silence_end:\s*(-?\d+(?:\.\d+)?)")
+
+
+def sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        while True:
+            block = stream.read(1024 * 1024)
+            if not block:
+                break
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def require_ffmpeg_tools() -> tuple[str, str]:
+    ffmpeg = shutil.which("ffmpeg")
+    ffprobe = shutil.which("ffprobe")
+    if ffmpeg is None or ffprobe is None:
+        raise VideoGenerationError("ffmpeg and ffprobe are required")
+    return ffmpeg, ffprobe
+
+
+def probe_audio_stream(path: Path, ffprobe: str) -> tuple[float, int, int]:
+    completed = subprocess.run(
+        [
+            ffprobe,
+            "-v",
+            "error",
+            "-show_entries",
+            "format=duration:stream=codec_type,sample_rate,channels,duration",
+            "-of",
+            "json",
+            str(path),
+        ],
+        capture_output=True,
+        encoding="utf-8",
+        errors="replace",
+        timeout=60,
+        check=False,
+    )
+    if completed.returncode != 0:
+        raise VideoGenerationError(f"ffprobe could not read audio: {path}")
+    try:
+        parsed = json.loads(completed.stdout)
+    except json.JSONDecodeError as exc:
+        raise VideoGenerationError(f"ffprobe returned invalid JSON for {path}") from exc
+    streams = [item for item in parsed.get("streams") or () if isinstance(item, dict)]
+    audio = next((item for item in streams if item.get("codec_type") == "audio"), None)
+    if audio is None:
+        raise VideoGenerationError(f"input has no audio stream: {path}")
+    format_info = parsed.get("format") if isinstance(parsed.get("format"), dict) else {}
+    raw_duration = format_info.get("duration") or audio.get("duration")
+    try:
+        duration = float(raw_duration)
+    except (TypeError, ValueError) as exc:
+        raise VideoGenerationError(f"could not determine audio duration: {path}") from exc
+    if not math.isfinite(duration) or duration <= 0:
+        raise VideoGenerationError(f"audio duration must be positive: {path}")
+    sample_rate = _int_or_zero(audio.get("sample_rate")) or 48000
+    channels = _int_or_zero(audio.get("channels")) or 1
+    return duration, sample_rate, max(1, min(channels, 2))
+
+
+def detect_silence_midpoints(
+    ffmpeg: str,
+    audio_path: Path,
+    noise_db: float,
+    min_silence_sec: float,
+    total_duration: float,
+) -> list[float]:
+    completed = subprocess.run(
+        [
+            ffmpeg,
+            "-hide_banner",
+            "-nostats",
+            "-i",
+            str(audio_path),
+            "-af",
+            f"silencedetect=noise={noise_db:g}dB:d={min_silence_sec:g}",
+            "-f",
+            "null",
+            "-",
+        ],
+        capture_output=True,
+        encoding="utf-8",
+        errors="replace",
+        timeout=180,
+        check=False,
+    )
+    if completed.returncode != 0:
+        detail = completed.stderr.strip() or f"exit code {completed.returncode}"
+        raise VideoGenerationError(f"ffmpeg silencedetect failed: {detail}")
+    intervals: list[tuple[float, float]] = []
+    pending_start: float | None = None
+    for line in completed.stderr.splitlines():
+        start_match = SILENCE_START_RE.search(line)
+        if start_match:
+            pending_start = max(0.0, float(start_match.group(1)))
+        end_match = SILENCE_END_RE.search(line)
+        if end_match:
+            end_val = min(total_duration, max(0.0, float(end_match.group(1))))
+            start_val = pending_start if pending_start is not None else max(0.0, end_val - min_silence_sec)
+            if end_val > start_val:
+                intervals.append((start_val, end_val))
+            pending_start = None
+    if pending_start is not None and total_duration > pending_start:
+        intervals.append((pending_start, total_duration))
+    midpoints: list[float] = []
+    for start_val, end_val in intervals:
+        midpoint = round((start_val + end_val) / 2.0, 4)
+        if 0.25 < midpoint < total_duration - 0.25:
+            if not midpoints or abs(midpoint - midpoints[-1]) > 1e-4:
+                midpoints.append(midpoint)
+    return sorted(midpoints)
+
+
+def plan_audio_chunks(
+    total_duration: float,
+    midpoints: list[float],
+    min_seconds: float,
+    max_seconds: float,
+) -> list[tuple[float, float]]:
+    if not math.isfinite(total_duration) or total_duration <= 0:
+        raise VideoGenerationError("total audio duration must be > 0")
+    if not math.isfinite(min_seconds) or min_seconds <= 0:
+        raise VideoGenerationError("--min-seconds must be > 0")
+    if not math.isfinite(max_seconds) or max_seconds < min_seconds:
+        raise VideoGenerationError("--max-seconds must be >= --min-seconds")
+    if total_duration <= max_seconds + 1e-6:
+        return [(0.0, round(total_duration, 4))]
+
+    spans: list[tuple[float, float]] = []
+    cursor = 0.0
+    while True:
+        remaining = total_duration - cursor
+        if remaining <= max_seconds + 1e-6:
+            spans.append((round(cursor, 4), round(total_duration, 4)))
+            break
+        candidates = [point for point in midpoints if cursor + 0.5 <= point <= cursor + max_seconds + 1e-6]
+        if candidates:
+            no_padding_pair = [
+                point
+                for point in candidates
+                if point - cursor >= min_seconds - 1e-6 and total_duration - point >= min_seconds - 1e-6
+            ]
+            no_sliver = [point for point in candidates if total_duration - point >= 1.0]
+            if no_padding_pair:
+                cut = no_padding_pair[-1]
+            elif no_sliver:
+                cut = no_sliver[-1]
+            else:
+                cut = candidates[-1]
+        else:
+            if remaining - max_seconds < 1.0 and remaining / 2.0 <= max_seconds:
+                cut = round(cursor + remaining / 2.0, 4)
+            else:
+                cut = round(cursor + max_seconds, 4)
+        spans.append((round(cursor, 4), round(cut, 4)))
+        cursor = cut
+    return spans
+
+
+def run_chunk_audio(args: argparse.Namespace) -> None:
+    if not math.isfinite(args.min_seconds) or args.min_seconds <= 0:
+        raise VideoGenerationError("--min-seconds must be > 0")
+    if not math.isfinite(args.max_seconds) or args.max_seconds < args.min_seconds:
+        raise VideoGenerationError("--max-seconds must be >= --min-seconds")
+    if not math.isfinite(args.silence_noise_db):
+        raise VideoGenerationError("--silence-noise-db must be finite")
+    if not math.isfinite(args.silence_min_sec) or args.silence_min_sec <= 0:
+        raise VideoGenerationError("--silence-min-sec must be > 0")
+
+    source = Path(args.audio).expanduser().resolve()
+    if not source.is_file():
+        raise VideoGenerationError(f"audio file not found: {source}")
+    output_dir = Path(args.output_dir).expanduser().resolve()
+    manifest_path = output_dir / "chunks.json"
+    if manifest_path.exists() and not args.overwrite:
+        raise VideoGenerationError(f"manifest already exists: {manifest_path} (pass --overwrite to replace it)")
+
+    ffmpeg, ffprobe = require_ffmpeg_tools()
+    source_duration, sample_rate, channels = probe_audio_stream(source, ffprobe)
+    source_sha = sha256_file(source)
+    midpoints = detect_silence_midpoints(
+        ffmpeg,
+        source,
+        args.silence_noise_db,
+        args.silence_min_sec,
+        source_duration,
+    )
+    spans = plan_audio_chunks(source_duration, midpoints, args.min_seconds, args.max_seconds)
+
+    output_dir.mkdir(parents=True, exist_ok=True)
+    chunks: list[dict[str, Any]] = []
+    for index, (start_sec, end_sec) in enumerate(spans):
+        chunk_id = f"chunk_{index:03d}"
+        chunk_wav = output_dir / f"{chunk_id}.wav"
+        if chunk_wav.exists() and not args.overwrite:
+            raise VideoGenerationError(f"chunk file already exists: {chunk_wav} (pass --overwrite to replace it)")
+        usable = round(max(0.001, end_sec - start_sec), 4)
+        padded = usable < args.min_seconds - 1e-4
+        target_dur = round(args.min_seconds, 4) if padded else usable
+
+        fd, temp_name = tempfile.mkstemp(prefix=f".{chunk_id}.", suffix=".wav", dir=output_dir)
+        os.close(fd)
+        temp_wav = Path(temp_name)
+        try:
+            command = [
+                ffmpeg,
+                "-y",
+                "-v",
+                "error",
+                "-ss",
+                f"{start_sec:.6f}",
+                "-t",
+                f"{usable:.6f}",
+                "-i",
+                str(source),
+                "-vn",
+            ]
+            if padded:
+                command.extend(["-af", f"apad=whole_dur={args.min_seconds:.6f}"])
+            command.extend(
+                [
+                    "-c:a",
+                    "pcm_s16le",
+                    "-ar",
+                    str(sample_rate),
+                    "-ac",
+                    str(channels),
+                    str(temp_wav),
+                ]
+            )
+            completed = subprocess.run(
+                command,
+                capture_output=True,
+                encoding="utf-8",
+                errors="replace",
+                check=False,
+            )
+            if completed.returncode != 0:
+                detail = completed.stderr.strip() or f"exit code {completed.returncode}"
+                raise VideoGenerationError(f"ffmpeg failed exporting {chunk_id}: {detail}")
+            actual_dur, _, _ = probe_audio_stream(temp_wav, ffprobe)
+            os.replace(temp_wav, chunk_wav)
+        except BaseException:
+            try:
+                temp_wav.unlink()
+            except FileNotFoundError:
+                pass
+            raise
+
+        chunks.append(
+            {
+                "index": index,
+                "id": chunk_id,
+                "audioPath": str(chunk_wav),
+                "audioSha256": sha256_file(chunk_wav),
+                "startSec": round(start_sec, 4),
+                "endSec": round(end_sec, 4),
+                "usableDurationSec": usable,
+                "paddedDurationSec": round(actual_dur if padded else target_dur, 4),
+                "padded": padded,
+                "videoPath": None,
+            }
+        )
+
+    manifest = {
+        "created_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "sourceAudio": str(source),
+        "sourceSha256": source_sha,
+        "sourceDurationSec": round(source_duration, 4),
+        "minSeconds": args.min_seconds,
+        "maxSeconds": args.max_seconds,
+        "silenceNoiseDb": args.silence_noise_db,
+        "silenceMinSec": args.silence_min_sec,
+        "chunks": chunks,
+    }
+    write_output(manifest_path, (json.dumps(manifest, ensure_ascii=False, indent=2) + "\n").encode(), True)
+    print(f"OK chunks={len(chunks)} duration={source_duration:.3f} manifest={manifest_path}")
+
+
+def resolve_chunk_videos(
+    manifest_path: Path,
+    chunks: list[dict[str, Any]],
+    videos_dir_raw: str | None,
+    explicit_videos: list[str],
+) -> list[Path]:
+    if explicit_videos:
+        if len(explicit_videos) != len(chunks):
+            raise VideoGenerationError(
+                f"--video count ({len(explicit_videos)}) must match manifest chunk count ({len(chunks)})"
+            )
+        resolved = [Path(item).expanduser().resolve() for item in explicit_videos]
+    else:
+        base_dir = Path(videos_dir_raw).expanduser().resolve() if videos_dir_raw else manifest_path.parent
+        resolved = []
+        for chunk in chunks:
+            recorded = chunk.get("videoPath")
+            if isinstance(recorded, str) and recorded.strip():
+                candidate = Path(recorded).expanduser()
+                if not candidate.is_absolute():
+                    candidate = (manifest_path.parent / candidate).resolve()
+                else:
+                    candidate = candidate.resolve()
+            else:
+                chunk_id = str(chunk.get("id") or f"chunk_{int(chunk['index']):03d}")
+                candidate = (base_dir / f"{chunk_id}.mp4").resolve()
+            resolved.append(candidate)
+
+    for path in resolved:
+        if not path.is_file():
+            raise VideoGenerationError(f"chunk video not found: {path}")
+    return resolved
+
+
+def run_stitch_chunks(args: argparse.Namespace) -> None:
+    if not math.isfinite(args.fade_ms) or args.fade_ms < 0:
+        raise VideoGenerationError("--fade-ms must be >= 0")
+
+    manifest_path = Path(args.manifest).expanduser().resolve()
+    if not manifest_path.is_file():
+        raise VideoGenerationError(f"manifest not found: {manifest_path}")
+    output = Path(args.output).expanduser().resolve()
+    if output.exists() and not args.overwrite:
+        raise VideoGenerationError(f"output already exists: {output} (pass --overwrite to replace it)")
+
+    try:
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        raise VideoGenerationError(f"manifest is invalid JSON: {exc.msg}") from exc
+    if not isinstance(manifest, dict) or not isinstance(manifest.get("chunks"), list) or not manifest["chunks"]:
+        raise VideoGenerationError("manifest must contain a non-empty chunks list")
+
+    chunks = manifest["chunks"]
+    source_duration = float(manifest.get("sourceDurationSec") or 0.0)
+    if source_duration <= 0:
+        source_duration = sum(float(item["usableDurationSec"]) for item in chunks)
+
+    ffmpeg, _ = require_ffmpeg_tools()
+    video_paths = resolve_chunk_videos(manifest_path, chunks, args.videos_dir, args.video)
+
+    probed_chunks: list[dict[str, Any]] = []
+    for chunk, video_path in zip(chunks, video_paths):
+        usable = float(chunk["usableDurationSec"])
+        if usable <= 0:
+            raise VideoGenerationError(f"invalid usableDurationSec in chunk {chunk.get('id')}")
+        media = probe_media(video_path)
+        if media is None or media["width"] <= 0 or media["height"] <= 0:
+            raise VideoGenerationError(f"chunk video has no readable video stream: {video_path}")
+        if media["audio_streams"] < 1:
+            raise VideoGenerationError(f"chunk video has no audio stream: {video_path}")
+        if media["duration"] is not None and media["duration"] + 0.15 < usable:
+            raise VideoGenerationError(
+                f"chunk video {video_path.name} duration ({media['duration']:.3f}s) is shorter than usableDurationSec ({usable:.3f}s)"
+            )
+        probed_chunks.append(media)
+
+    target_w = probed_chunks[0]["width"]
+    target_h = probed_chunks[0]["height"]
+    target_fps = probed_chunks[0]["fps"] or 25.0
+    fade_sec = args.fade_ms / 1000.0
+    count = len(chunks)
+
+    filter_parts: list[str] = []
+    concat_inputs: list[str] = []
+    seam_timestamps: list[float] = []
+    cumulative = 0.0
+
+    for idx, chunk in enumerate(chunks):
+        usable = float(chunk["usableDurationSec"])
+        cumulative += usable
+        if idx < count - 1:
+            seam_timestamps.append(round(cumulative, 4))
+
+        filter_parts.append(
+            f"[{idx}:v]trim=start=0:duration={usable:.6f},setpts=PTS-STARTPTS,"
+            f"scale={target_w}:{target_h}:flags=bicubic,setsar=1,fps={target_fps:g},format=yuv420p[v{idx}]"
+        )
+        audio_chain = [
+            f"[{idx}:a]atrim=start=0:duration={usable:.6f}",
+            "asetpts=PTS-STARTPTS",
+            "aresample=48000",
+            "aformat=sample_fmts=fltp:channel_layouts=stereo",
+        ]
+        eff_fade = min(fade_sec, usable / 4.0)
+        if eff_fade > 0.0005:
+            if idx > 0:
+                audio_chain.append(f"afade=t=in:st=0:d={eff_fade:.4f}")
+            if idx < count - 1:
+                fade_start = max(0.0, usable - eff_fade)
+                audio_chain.append(f"afade=t=out:st={fade_start:.6f}:d={eff_fade:.4f}")
+        filter_parts.append(",".join(audio_chain) + f"[a{idx}]")
+        concat_inputs.append(f"[v{idx}][a{idx}]")
+
+    filter_parts.append("".join(concat_inputs) + f"concat=n={count}:v=1:a=1[vout][aout]")
+    filter_complex = ";".join(filter_parts)
+
+    output.parent.mkdir(parents=True, exist_ok=True)
+    fd, temp_name = tempfile.mkstemp(prefix=f".{output.stem}.", suffix=".mp4", dir=output.parent)
+    os.close(fd)
+    temp_out = Path(temp_name)
+    try:
+        command = [ffmpeg, "-y", "-v", "error"]
+        for video_path in video_paths:
+            command.extend(["-i", str(video_path)])
+        command.extend(
+            [
+                "-filter_complex",
+                filter_complex,
+                "-map",
+                "[vout]",
+                "-map",
+                "[aout]",
+                "-c:v",
+                "libx264",
+                "-pix_fmt",
+                "yuv420p",
+                "-c:a",
+                "aac",
+                "-b:a",
+                "192k",
+                "-movflags",
+                "+faststart",
+                str(temp_out),
+            ]
+        )
+        completed = subprocess.run(
+            command,
+            capture_output=True,
+            encoding="utf-8",
+            errors="replace",
+            check=False,
+        )
+        if completed.returncode != 0:
+            detail = completed.stderr.strip() or f"exit code {completed.returncode}"
+            raise VideoGenerationError(f"ffmpeg stitch failed: {detail}")
+
+        final_media = probe_media(temp_out)
+        if final_media is None or final_media["duration"] is None or final_media["audio_streams"] < 1:
+            raise VideoGenerationError("stitched video failed ffprobe verification")
+        if abs(final_media["duration"] - source_duration) > 0.15:
+            raise VideoGenerationError(
+                f"stitched duration ({final_media['duration']:.3f}s) drifted from source ({source_duration:.3f}s)"
+            )
+        os.replace(temp_out, output)
+    except BaseException:
+        try:
+            temp_out.unlink()
+        except FileNotFoundError:
+            pass
+        raise
+
+    record = {
+        "created_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "command": "stitch-chunks",
+        "manifest": str(manifest_path),
+        "sourceSha256": manifest.get("sourceSha256"),
+        "sourceDurationSec": round(source_duration, 4),
+        "outputDurationSec": final_media["duration"],
+        "chunkCount": count,
+        "seamTimestampsSec": seam_timestamps,
+        "output": str(output),
+        "media": final_media,
+    }
+    sidecar = output.with_name(output.name + ".json")
+    write_output(sidecar, (json.dumps(record, ensure_ascii=False, indent=2) + "\n").encode(), True)
+    print(f"OK chunks={count} duration={final_media['duration']:.3f} output={output}")
+    print(f"SIDECAR {sidecar}")
+
+
 def find_value(value: object, key: str, depth: int = 0) -> Any:
     """First non-empty value stored under ``key`` in a nested response."""
     if depth > 6:
@@ -638,6 +1113,25 @@ def build_parser() -> argparse.ArgumentParser:
     generate.add_argument("--output", required=True)
     generate.add_argument("--overwrite", action="store_true")
     generate.set_defaults(handler=run_generate)
+
+    chunk_cmd = subparsers.add_parser("chunk-audio")
+    chunk_cmd.add_argument("--audio", required=True, help="local speech audio path")
+    chunk_cmd.add_argument("--output-dir", required=True, help="directory for chunk WAV files and chunks.json")
+    chunk_cmd.add_argument("--min-seconds", type=float, default=float(MIN_AUDIO_SECONDS))
+    chunk_cmd.add_argument("--max-seconds", type=float, default=AUDIO_CLIP_SECONDS)
+    chunk_cmd.add_argument("--silence-noise-db", type=float, default=-35.0)
+    chunk_cmd.add_argument("--silence-min-sec", type=float, default=0.25)
+    chunk_cmd.add_argument("--overwrite", action="store_true")
+    chunk_cmd.set_defaults(handler=run_chunk_audio)
+
+    stitch_cmd = subparsers.add_parser("stitch-chunks")
+    stitch_cmd.add_argument("--manifest", required=True, help="chunks.json produced by chunk-audio")
+    stitch_cmd.add_argument("--videos-dir", help="directory containing chunk_000.mp4 ... files")
+    stitch_cmd.add_argument("--video", action="append", default=[], help="explicit chunk MP4 path in chunk order")
+    stitch_cmd.add_argument("--fade-ms", type=float, default=20.0, help="audio micro-fade in ms at interior joins")
+    stitch_cmd.add_argument("--output", required=True, help="stitched output MP4 path")
+    stitch_cmd.add_argument("--overwrite", action="store_true")
+    stitch_cmd.set_defaults(handler=run_stitch_chunks)
     return parser
 
 

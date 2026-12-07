@@ -4,7 +4,7 @@
 
 **Turn successful Agent collaboration into reusable team capabilities.**
 
-[![Agent Skills](https://img.shields.io/badge/Agent_Skills-26-6C5CE7?style=flat-square)](#capability-catalog)
+[![Agent Skills](https://img.shields.io/badge/Agent_Skills-27-6C5CE7?style=flat-square)](#capability-catalog)
 [![Best on Codex App](https://img.shields.io/badge/Best_on-Codex_App-111827?style=flat-square)](#capability-catalog)
 [![Languages](https://img.shields.io/badge/Languages-中文_·_English_·_日本語-2D9CDB?style=flat-square)](#)
 [![Source of Truth](https://img.shields.io/badge/Source_of_Truth-Git-2EA44F?style=flat-square)](#why-use-it)
@@ -41,7 +41,7 @@ Legacy `NEW_API_API_KEY` and media-specific keys remain low-priority compatibili
 
 ## Capability catalog
 
-The repository currently contains **26 Skills**. Install just one or combine them into a complete pipeline spanning content understanding, media generation, editing QA, and multi-platform publishing.
+The repository currently contains **27 Skills**. Install just one or combine them into a complete pipeline spanning content understanding, media generation, editing QA, and multi-platform publishing.
 
 ### Recent updates
 
@@ -79,7 +79,8 @@ The repository currently contains **26 Skills**. Install just one or combine the
 | [`seedance-video-generation`](skills/seedance-video-generation/) | Seedance text-to-video, image-to-video, first/last-frame, and multi-reference generation | Second-by-second directing prompts, model-level constraints, asynchronous polling, safe downloads, and output probing |
 | [`seedance-video-continuation`](skills/seedance-video-continuation/) | Continue from the final frame of an existing MP4 | Last-valid-frame extraction, first-frame continuation, continuity prompting, segment concatenation, and re-verification |
 | [`h3-kling-video-generation`](skills/h3-kling-video-generation/) | MiniMax H3 Max/H3 and Kling shots and game promos | T2V/I2V/reference-to-video, director-style prompts, 2D animation/MG/UI composition, model validation, and MP4 downloads |
-| [`minimax-h3-lip-sync`](skills/minimax-h3-lip-sync/) | Single-portrait and audio lip-sync talking-head video | MiniMax H3 Max lip-sync async generation, duration/MP4 validation, and seed reproducibility |
+| [`minimax-h3-lip-sync`](skills/minimax-h3-lip-sync/) | Single-portrait and audio lip-sync talking-head video | MiniMax H3 Max lip-sync async generation, silence-based long-audio chunking and stitching, and MP4 validation |
+| [`latentsync-video-lip-sync`](skills/latentsync-video-lip-sync/) | Full-length talking-head lip-sync on real video backdrops | LatentSync video-to-video lip-sync, `pingpong` backdrop looping, silent CFR backdrop preparation, and MP4 validation |
 | [`comfyui-minimax-h3`](skills/comfyui-minimax-h3/) | Local ComfyUI + MiniMax H3 video generation, editing, 2K upscale, and costume-sheet engine | FastH3 2-pass T2V with audio, Ref2VA, first-frame I2V, Regenerate-2K upscale, MOSS sheets, and Windows WDDM pinned-memory guard |
 | [`minimax-h3-op-remix`](skills/minimax-h3-op-remix/) | Full anime OP/MV character and text replacement via MiniMax H3 Ref2VA | Cast continuity bible, frame-exact cut splitting, 6-section Context-IR prompts, 2-pass multi-character cascades, OpenCV MAD leak scanner, and 9:16 social exports |
 | [`gemini-omni-video-generation`](skills/gemini-omni-video-generation/) | Gemini Omni video generation and editing | Continue from public media or past tasks, job polling, MP4 validation, and unexpected-audio diagnosis |

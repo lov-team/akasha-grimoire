@@ -344,5 +344,190 @@ class LipSyncWorkflowTest(unittest.TestCase):
         self.assertIn("audio longer than 14.8 s is clipped to its first 14.8 s", " ".join(result.stdout.split()))
 
 
+@unittest.skipUnless(shutil.which("ffmpeg") and shutil.which("ffprobe"), "ffmpeg and ffprobe are required")
+class LongAudioChunkAndStitchTest(unittest.TestCase):
+    def setUp(self) -> None:
+        self.temp_dir = tempfile.TemporaryDirectory()
+        self.root = Path(self.temp_dir.name).resolve()
+
+    def tearDown(self) -> None:
+        self.temp_dir.cleanup()
+
+    def synthesize_segmented_wav(self, path: Path, segments: list[tuple[str, float]]) -> None:
+        inputs: list[str] = []
+        concat_streams: list[str] = []
+        for idx, (kind, dur) in enumerate(segments):
+            src = (
+                f"sine=frequency=440:sample_rate=24000:duration={dur}"
+                if kind == "tone"
+                else f"anullsrc=r=24000:cl=mono:d={dur}"
+            )
+            inputs.extend(["-f", "lavfi", "-i", src])
+            concat_streams.append(f"[{idx}:a]")
+        filter_complex = "".join(concat_streams) + f"concat=n={len(segments)}:v=0:a=1[outa]"
+        subprocess.run(
+            [
+                "ffmpeg",
+                "-y",
+                "-v",
+                "error",
+                *inputs,
+                "-filter_complex",
+                filter_complex,
+                "-map",
+                "[outa]",
+                "-c:a",
+                "pcm_s16le",
+                str(path),
+            ],
+            check=True,
+            capture_output=True,
+        )
+
+    def synthesize_chunk_video(self, wav_path: Path, mp4_path: Path, duration: float, color: str) -> None:
+        subprocess.run(
+            [
+                "ffmpeg",
+                "-y",
+                "-v",
+                "error",
+                "-f",
+                "lavfi",
+                "-i",
+                f"color=c={color}:s=320x240:r=25:d={duration}",
+                "-i",
+                str(wav_path),
+                "-c:v",
+                "libx264",
+                "-pix_fmt",
+                "yuv420p",
+                "-c:a",
+                "aac",
+                "-shortest",
+                str(mp4_path),
+            ],
+            check=True,
+            capture_output=True,
+        )
+
+    def test_chunk_audio_splits_on_silences_pads_short_tail_and_stitches_exact_duration(self) -> None:
+        source_wav = self.root / "long_speech.wav"
+        chunks_dir = self.root / "chunks"
+        stitched_mp4 = self.root / "stitched.mp4"
+
+        self.synthesize_segmented_wav(
+            source_wav,
+            [
+                ("tone", 11.4),
+                ("silence", 0.6),
+                ("tone", 11.4),
+                ("silence", 0.6),
+                ("tone", 3.2),
+            ],
+        )
+
+        chunk_res = subprocess.run(
+            [
+                sys.executable,
+                "-B",
+                str(SCRIPT),
+                "chunk-audio",
+                "--audio",
+                str(source_wav),
+                "--output-dir",
+                str(chunks_dir),
+            ],
+            text=True,
+            capture_output=True,
+            check=False,
+        )
+        self.assertEqual(chunk_res.returncode, 0, chunk_res.stderr)
+        self.assertIn("OK chunks=3", chunk_res.stdout)
+
+        manifest_path = chunks_dir / "chunks.json"
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        chunks = manifest["chunks"]
+        self.assertEqual(len(chunks), 3)
+        self.assertAlmostEqual(manifest["sourceDurationSec"], 27.2, delta=0.1)
+
+        usable_sum = sum(item["usableDurationSec"] for item in chunks)
+        self.assertAlmostEqual(usable_sum, manifest["sourceDurationSec"], delta=0.05)
+        for item in chunks:
+            self.assertLessEqual(item["usableDurationSec"], 14.8)
+            self.assertGreaterEqual(item["paddedDurationSec"], 4.95)
+
+        tail = chunks[-1]
+        self.assertTrue(tail["padded"])
+        self.assertLess(tail["usableDurationSec"], 4.0)
+        self.assertAlmostEqual(tail["paddedDurationSec"], 5.0, delta=0.08)
+
+        colors = ["navy", "darkgreen", "maroon"]
+        for item, color in zip(chunks, colors):
+            chunk_mp4 = chunks_dir / f"{item['id']}.mp4"
+            self.synthesize_chunk_video(Path(item["audioPath"]), chunk_mp4, item["paddedDurationSec"], color)
+
+        stitch_res = subprocess.run(
+            [
+                sys.executable,
+                "-B",
+                str(SCRIPT),
+                "stitch-chunks",
+                "--manifest",
+                str(manifest_path),
+                "--videos-dir",
+                str(chunks_dir),
+                "--output",
+                str(stitched_mp4),
+            ],
+            text=True,
+            capture_output=True,
+            check=False,
+        )
+        self.assertEqual(stitch_res.returncode, 0, stitch_res.stderr)
+        self.assertIn("OK chunks=3", stitch_res.stdout)
+
+        stitched_probe = VIDEO.probe_media(stitched_mp4)
+        self.assertIsNotNone(stitched_probe)
+        self.assertEqual(stitched_probe["audio_streams"], 1)
+        self.assertEqual(stitched_probe["width"], 320)
+        self.assertEqual(stitched_probe["height"], 240)
+        self.assertAlmostEqual(stitched_probe["duration"], 27.2, delta=0.15)
+
+        sidecar = json.loads(stitched_mp4.with_name("stitched.mp4.json").read_text(encoding="utf-8"))
+        self.assertEqual(sidecar["chunkCount"], 3)
+        self.assertEqual(len(sidecar["seamTimestampsSec"]), 2)
+        self.assertAlmostEqual(sidecar["seamTimestampsSec"][0], chunks[0]["usableDurationSec"], delta=0.02)
+
+    def test_chunk_audio_hard_splits_continuous_audio_without_silences(self) -> None:
+        continuous_wav = self.root / "continuous_18s.wav"
+        chunks_dir = self.root / "hard_chunks"
+        self.synthesize_segmented_wav(continuous_wav, [("tone", 18.0)])
+
+        res = subprocess.run(
+            [
+                sys.executable,
+                "-B",
+                str(SCRIPT),
+                "chunk-audio",
+                "--audio",
+                str(continuous_wav),
+                "--output-dir",
+                str(chunks_dir),
+            ],
+            text=True,
+            capture_output=True,
+            check=False,
+        )
+        self.assertEqual(res.returncode, 0, res.stderr)
+        manifest = json.loads((chunks_dir / "chunks.json").read_text(encoding="utf-8"))
+        chunks = manifest["chunks"]
+        self.assertEqual(len(chunks), 2)
+        self.assertAlmostEqual(chunks[0]["usableDurationSec"], 14.8, delta=0.05)
+        self.assertFalse(chunks[0]["padded"])
+        self.assertAlmostEqual(chunks[1]["usableDurationSec"], 3.2, delta=0.08)
+        self.assertTrue(chunks[1]["padded"])
+        self.assertAlmostEqual(chunks[1]["paddedDurationSec"], 5.0, delta=0.08)
+
+
 if __name__ == "__main__":
     unittest.main()

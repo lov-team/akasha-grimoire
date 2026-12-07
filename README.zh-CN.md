@@ -4,7 +4,7 @@
 
 **把一次成功的 Agent 协作，沉淀成团队可以反复调用的能力。**
 
-[![Agent Skills](https://img.shields.io/badge/Agent_Skills-26-6C5CE7?style=flat-square)](#能力目录)
+[![Agent Skills](https://img.shields.io/badge/Agent_Skills-27-6C5CE7?style=flat-square)](#能力目录)
 [![Best on Codex App](https://img.shields.io/badge/Best_on-Codex_App-111827?style=flat-square)](#能力目录)
 [![Languages](https://img.shields.io/badge/Languages-中文_·_English_·_日本語-2D9CDB?style=flat-square)](#)
 [![Source of Truth](https://img.shields.io/badge/Source_of_Truth-Git-2EA44F?style=flat-square)](#为什么使用)
@@ -41,7 +41,7 @@ Akasha Grimoire 是团队共享的 Agent Skill 合集，最佳使用环境是 **
 
 ## 能力目录
 
-仓库当前包含 **26 个 Skill**。可以只安装一个，也可以组合成从内容理解、媒体生成、剪辑 QA 到多平台发布的完整流水线。
+仓库当前包含 **27 个 Skill**。可以只安装一个，也可以组合成从内容理解、媒体生成、剪辑 QA 到多平台发布的完整流水线。
 
 ### 最近更新
 
@@ -79,7 +79,8 @@ Akasha Grimoire 是团队共享的 Agent Skill 合集，最佳使用环境是 **
 | [`seedance-video-generation`](skills/seedance-video-generation/) | Seedance 文生、图生、首尾帧和多参考视频 | 秒级导演提示、模型级约束、异步轮询、安全下载和成片探测 |
 | [`seedance-video-continuation`](skills/seedance-video-continuation/) | 从已有 MP4 尾帧继续生成 | 最后有效帧提取、首帧续拍、连续性提示、分段拼接与复验 |
 | [`h3-kling-video-generation`](skills/h3-kling-video-generation/) | MiniMax H3 Max/H3、Kling 镜头和游戏 PV | T2V/I2V/参考生视频、导演式 Prompt、二维动画/MG/UI 合成、模型校验和 MP4 下载 |
-| [`minimax-h3-lip-sync`](skills/minimax-h3-lip-sync/) | 单张人物图与音频对口型说话视频 | MiniMax H3 Max lip-sync 异步合成、时长与 MP4 校验、seed 固定复现 |
+| [`minimax-h3-lip-sync`](skills/minimax-h3-lip-sync/) | 单张人物图与音频对口型说话视频 | MiniMax H3 Max lip-sync 异步合成、长音频静音切分与无缝回拼、时长与 MP4 校验 |
+| [`latentsync-video-lip-sync`](skills/latentsync-video-lip-sync/) | 真人视频底板与长音频全片对口型合成 | LatentSync 视频对视频口型重绘、`pingpong` 循环底板、本地静音底板预处理与 MP4 校验 |
 | [`comfyui-minimax-h3`](skills/comfyui-minimax-h3/) | 本地 ComfyUI + MiniMax H3 视频生成/编辑/2K 超分与设定卡底层引擎 | FastH3 二采有声 T2V、多参考 Ref2VA、首帧 I2V、Regenerate-2K 超分、MOSS 设定卡与双卡 WDDM 锁页内存护栏 |
 | [`minimax-h3-op-remix`](skills/minimax-h3-op-remix/) | 本地 ComfyUI + MiniMax H3 Ref2VA 动画 OP/MV 角色与文字全片替换 | Cast 连续性合同、帧级零穿帮切镜、六段式 Context-IR、多人双轮级联、全片 MAD 穿帮扫描与视频号 9:16 导出 |
 | [`gemini-omni-video-generation`](skills/gemini-omni-video-generation/) | Gemini Omni 视频生成与视频编辑 | 公开素材/历史任务续接、任务轮询、MP4 校验和意外音轨诊断 |

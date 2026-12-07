@@ -4,7 +4,7 @@
 
 **一度の成功した Agent 協働を、チームが繰り返し使える能力へ。**
 
-[![Agent Skills](https://img.shields.io/badge/Agent_Skills-26-6C5CE7?style=flat-square)](#スキル一覧)
+[![Agent Skills](https://img.shields.io/badge/Agent_Skills-27-6C5CE7?style=flat-square)](#スキル一覧)
 [![Best on Codex App](https://img.shields.io/badge/Best_on-Codex_App-111827?style=flat-square)](#スキル一覧)
 [![Languages](https://img.shields.io/badge/Languages-中文_·_English_·_日本語-2D9CDB?style=flat-square)](#)
 [![Source of Truth](https://img.shields.io/badge/Source_of_Truth-Git-2EA44F?style=flat-square)](#利用する理由)
@@ -41,7 +41,7 @@ Akasha Grimoire は、**Codex App** での利用に最適な、チーム共有�
 
 ## スキル一覧
 
-リポジトリには現在 **26 個の Skill** があります。1 つだけ導入することも、コンテンツ理解、メディア生成、編集 QA、マルチプラットフォーム配信までを一体化したパイプラインとして組み合わせることもできます。
+リポジトリには現在 **27 個の Skill** があります。1 つだけ導入することも、コンテンツ理解、メディア生成、編集 QA、マルチプラットフォーム配信までを一体化したパイプラインとして組み合わせることもできます。
 
 ### 最近の更新
 
@@ -79,7 +79,8 @@ Akasha Grimoire は、**Codex App** での利用に最適な、チーム共有�
 | [`seedance-video-generation`](skills/seedance-video-generation/) | Seedance の text-to-video、image-to-video、first/last-frame、multi-reference 生成 | 秒単位の演出 prompt、model-level 制約、非同期 polling、安全な download、出力 probe |
 | [`seedance-video-continuation`](skills/seedance-video-continuation/) | 既存 MP4 の最終 frame から続きを生成 | 最後の有効 frame 抽出、first-frame continuation、連続性 prompt、segment 結合、再検証 |
 | [`h3-kling-video-generation`](skills/h3-kling-video-generation/) | MiniMax H3 Max/H3、Kling の shot とゲーム PV | T2V/I2V/reference-to-video、director-style prompt、2D animation/MG/UI 合成、model 検証、MP4 download |
-| [`minimax-h3-lip-sync`](skills/minimax-h3-lip-sync/) | 1 枚の人物画像と音声からリップシンク動画を生成 | MiniMax H3 Max lip-sync 非同期生成、duration/MP4 検証、seed 固定再現 |
+| [`minimax-h3-lip-sync`](skills/minimax-h3-lip-sync/) | 1 枚の人物画像と音声からリップシンク動画を生成 | MiniMax H3 Max lip-sync 非同期生成、長尺音声の無音分割と再結合、MP4 検証 |
+| [`latentsync-video-lip-sync`](skills/latentsync-video-lip-sync/) | 実写動画バックドロップと長尺音声によるリップシンク動画合成 | LatentSync video-to-video リップシンク、`pingpong` ループ、無音 CFR バックドロップ前処理、MP4 検証 |
 | [`comfyui-minimax-h3`](skills/comfyui-minimax-h3/) | ローカル ComfyUI + MiniMax H3 動画生成・編集・2K 超解像・衣装シート基盤エンジン | FastH3 2-pass 音声付き T2V、Ref2VA、先頭フレーム I2V、Regenerate-2K、MOSS 衣装シート、WDDM ピンメモリ保護 |
 | [`minimax-h3-op-remix`](skills/minimax-h3-op-remix/) | MiniMax H3 Ref2VA によるアニメ OP/MV キャラクター・テキスト全編差し替え | Cast 連続性台帳、フレーム単位分割、6 セクション Context-IR、多人数 2-pass cascade、全編 MAD リーク検査、9:16 縦型書き出し |
 | [`gemini-omni-video-generation`](skills/gemini-omni-video-generation/) | Gemini Omni の動画生成と編集 | 公開素材や過去 task からの継続、job polling、MP4 検証、予期しない音声の診断 |

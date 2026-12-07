@@ -1,0 +1,4 @@
+interface:
+  display_name: "LatentSync 真人视频对口型"
+  short_description: "真人视频底片与全长语音合成对口型口播长视频"
+  default_prompt: "使用 $latentsync-video-lip-sync 截取真人静音口播底片并结合全长配音生成嘴型同步的真人口播视频。"
