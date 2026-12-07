@@ -4,8 +4,8 @@
 
 **Turn successful Agent collaboration into reusable team capabilities.**
 
-[![Agent Skills](https://img.shields.io/badge/Agent_Skills-28-6C5CE7?style=flat-square)](#capability-catalog)
-[![Best on Codex App](https://img.shields.io/badge/Best_on-Codex_App-111827?style=flat-square)](#graph-engineering)
+[![Agent Skills](https://img.shields.io/badge/Agent_Skills-26-6C5CE7?style=flat-square)](#capability-catalog)
+[![Best on Codex App](https://img.shields.io/badge/Best_on-Codex_App-111827?style=flat-square)](#capability-catalog)
 [![Languages](https://img.shields.io/badge/Languages-中文_·_English_·_日本語-2D9CDB?style=flat-square)](#)
 [![Source of Truth](https://img.shields.io/badge/Source_of_Truth-Git-2EA44F?style=flat-square)](#why-use-it)
 [![License: Apache 2.0 + Commercial](https://img.shields.io/badge/License-Apache_2.0_%2B_Commercial-F59E0B?style=flat-square)](LICENSE)
@@ -36,36 +36,18 @@ Legacy `NEW_API_API_KEY` and media-specific keys remain low-priority compatibili
 - **Contract first**: define triggers, inputs, outputs, exclusions, and completion criteria before execution.
 - **Fact driven**: verify CLI versions, arguments, endpoints, and constraints against the current runtime and reliable implementations.
 - **Low-noise execution**: delegate fixed polling and mechanical work to scripts, preserving tokens for judgment and Review.
-- **Independent acceptance**: a worker's own report never replaces cumulative diff, tests, artifacts, and remote-state verification.
+- **Independent acceptance**: a self-report never replaces cumulative diff, tests, artifacts, and remote-state verification.
 - **Single source of truth**: the repository is the canonical source for shared Skills; install them locally with symbolic links.
-
-## Graph Engineering
-
-Graph Engineering models delivery as a traceable work graph rather than a sequence of disposable prompts:
-
-`Spec → Epic → Issue → Agent Task → Evidence`
-
-| Layer | Responsibility |
-| --- | --- |
-| **Spec** | Defines goals, boundaries, non-goals, key decisions, and final acceptance as the root contract |
-| **Epic** | Decomposes the Spec into a milestone subgraph and organizes cross-Issue dependencies and aggregate acceptance |
-| **Issue** | The smallest executable node, with an owner, scope, dependencies, outputs, and verification |
-| **Agent Task** | A runtime instance of an Issue in Codex App or an external worker; it does not replace the Issue record |
-| **Evidence** | Closes an Issue with diff, tests, artifacts, Review, and remote SHA, then rolls completion up to the Epic and Spec |
-
-All implementation and acceptance work is Issue-driven. Every task maps to an Issue; dependencies are expressed as `depends_on`, `blocks`, `produces`, and `validates` edges; only nodes whose dependencies are satisfied may run in parallel. Direction changes update the Spec/Epic/Issue first, while Evidence rolls completion upward from the leaves. Codex App is the preferred control plane because it exposes tasks, hosts isolated worktrees, supports long bounded waits, and closes the acceptance loop.
 
 ## Capability catalog
 
-The repository currently contains **28 Skills**. Install just one or combine them into a complete pipeline spanning content understanding, media generation, editing QA, multi-Agent development, and publishing.
+The repository currently contains **26 Skills**. Install just one or combine them into a complete pipeline spanning content understanding, media generation, editing QA, and multi-platform publishing.
 
 ### Recent updates
 
 - **Parallel content distribution**: `multi-platform-video-publishing` unifies account checks, platform-specific copy, uploads, ledgers, and remote verification across Douyin, Xiaohongshu, Bilibili, and WeChat Channels.
-- **Event-driven multi-Agent work**: `agent-task-supervisor` and `codex-app-development` now use a two-layer structure; isolated workers are accepted as soon as each finishes, while the supervising task independently reviews diffs and reruns risk-based verification.
-- **Asynchronous GitHub pipeline**: `github-issue-pipeline` connects requirements, development, and Review roles through Issues, labels, comments, and PRs.
-- **UI benchmarking and visual convergence**: `ui-ux-imitation-development` drives interface changes with same-viewport screenshots, translucent overlays, and difference hotspots.
-- **Expanded video capabilities**: new or improved support for Gemini Omni video editing, Seedance last-frame continuation, H3/Kling game promos, WeChat Channels talking-head editing, and second-by-second directing prompts.
+- **UI benchmarking and visual convergence**: `ui-ux-imitation-development` and `design-tool-closed-loop` drive interface and layout convergence with same-viewport screenshots, translucent overlays, and difference hotspots.
+- **Expanded video capabilities**: new or improved support for Gemini Omni video editing, Seedance last-frame continuation, H3/Kling game promos, WeChat Channels talking-head editing (Fish STT forced alignment, Apple Vision encoded-frame geometry checks, and reference-anchored cover repair workflow), and second-by-second directing prompts.
 - **Remotion finishing engine**: `remotion-video-production` standardizes video-shotcraft shot recipes, exact demos, a traceable SFX manifest, deterministic rendering, and independent final Review.
 
 ### Credentials and entry point
@@ -73,13 +55,6 @@ The repository currently contains **28 Skills**. Install just one or combine the
 | Skill | Use case | Core capabilities |
 | --- | --- | --- |
 | [`akasha-key-setup`](skills/akasha-key-setup/) | First use of a media Skill or new-api credential management | LovBrowser device authorization, local key storage, connectivity verification, cancellation, and rollback |
-
-### Coordination and governance
-
-| Skill | Use case | Core capabilities |
-| --- | --- | --- |
-| [`agent-task-supervisor`](skills/agent-task-supervisor/) | Supervise multiple tasks with a Spec/Epic/Issue graph | Two-layer task structure, dependency scheduling, isolated workers, per-task cursors, accept-first-on-finish, and independent Evidence checks |
-| [`github-issue-pipeline`](skills/github-issue-pipeline/) | Advance multi-task development asynchronously through GitHub | Epic/Issue creation, ready-Issue dispatch, PR Review, label/comment state machine, and merge closure |
 
 ### Content production
 
@@ -104,6 +79,7 @@ The repository currently contains **28 Skills**. Install just one or combine the
 | [`seedance-video-generation`](skills/seedance-video-generation/) | Seedance text-to-video, image-to-video, first/last-frame, and multi-reference generation | Second-by-second directing prompts, model-level constraints, asynchronous polling, safe downloads, and output probing |
 | [`seedance-video-continuation`](skills/seedance-video-continuation/) | Continue from the final frame of an existing MP4 | Last-valid-frame extraction, first-frame continuation, continuity prompting, segment concatenation, and re-verification |
 | [`h3-kling-video-generation`](skills/h3-kling-video-generation/) | MiniMax H3 Max/H3 and Kling shots and game promos | T2V/I2V/reference-to-video, director-style prompts, 2D animation/MG/UI composition, model validation, and MP4 downloads |
+| [`minimax-h3-lip-sync`](skills/minimax-h3-lip-sync/) | Single-portrait and audio lip-sync talking-head video | MiniMax H3 Max lip-sync async generation, duration/MP4 validation, and seed reproducibility |
 | [`comfyui-minimax-h3`](skills/comfyui-minimax-h3/) | Local ComfyUI + MiniMax H3 video generation, editing, 2K upscale, and costume-sheet engine | FastH3 2-pass T2V with audio, Ref2VA, first-frame I2V, Regenerate-2K upscale, MOSS sheets, and Windows WDDM pinned-memory guard |
 | [`minimax-h3-op-remix`](skills/minimax-h3-op-remix/) | Full anime OP/MV character and text replacement via MiniMax H3 Ref2VA | Cast continuity bible, frame-exact cut splitting, 6-section Context-IR prompts, 2-pass multi-character cascades, OpenCV MAD leak scanner, and 9:16 social exports |
 | [`gemini-omni-video-generation`](skills/gemini-omni-video-generation/) | Gemini Omni video generation and editing | Continue from public media or past tasks, job polling, MP4 validation, and unexpected-audio diagnosis |
@@ -122,18 +98,12 @@ When no finishing engine is specified, `video-production` first asks whether to 
 | [`suno-music-generation`](skills/suno-music-generation/) | Songs, lyrics, or instrumental music | Asynchronous jobs, silent local polling, multi-candidate audio/cover downloads, and per-item acceptance |
 | [`codex-live-voice`](skills/codex-live-voice/) | Real-time duplex voice through the new-api Codex gpt-live channel | WebRTC upstream audio + WebSocket event/audio channel, speakable-context TTS to WAV, link probing, and usage-based billing awareness |
 
-### App subtasks and CLI development workers
+### UI and visual alignment
 
-Code development uses a two-layer loop by default: **the supervising task defines the requirements contract and acceptance criteria → an isolated Codex App worker plans autonomously, implements with TDD, and self-tests → the supervising task independently reviews the cumulative diff, reruns risk-based verification, and completes Git delivery**. Parallel workers use isolated worktrees and per-task cursors; each is accepted immediately when it finishes, without waiting for the rest of the batch. Only when the user explicitly requests a CLI TUI worker does the flow switch to three layers: Epic supervision → Issue ownership/acceptance → CLI developer.
-
-| Skill | Worker / use case | Characteristics |
+| Skill | Use case | Characteristics |
 | --- | --- | --- |
-| [`codex-app-development`](skills/codex-app-development/) | Default code-development worker | GPT-5.6 Sol, difficulty-based thinking, isolated worktree, Red → Green → Refactor, and independent diff Review |
-| [`claude-code-cli-development`](skills/claude-code-cli-development/) | User requests Claude Code | Visible Terminal + tmux, status/delivery files, same-session rework, and parent acceptance |
-| [`codex-cli-development`](skills/codex-cli-development/) | User requests Codex CLI/TUI | Planning, Red gate, implementation, Review, and rework in one interactive session |
-| [`gemini-cli-development`](skills/gemini-cli-development/) | User requests Gemini CLI | Frontend and general development, visible TUI, status delivery, and independent acceptance |
-| [`grok-cli-development`](skills/grok-cli-development/) | User requests Grok CLI | Bounded small code/UI tasks plus visual and video concepts |
 | [`ui-ux-imitation-development`](skills/ui-ux-imitation-development/) | Align an existing UI with a reference product | Same-viewport reference/current screenshots, overlay differences, scope confirmation, modification, and screenshot re-verification |
+| [`design-tool-closed-loop`](skills/design-tool-closed-loop/) | Pixel-exact HTML rendering and visual diff heatmaps | Headless browser rasterization, translucent overlays, difference heatmaps, and grid ranking |
 
 ## Case study 1: `lov-talk`—turn a casual six-minute monologue into a publishable video
 
@@ -171,45 +141,7 @@ Animation production is not “one prompt, one finished film.” `lov-anime` fir
 
 This workflow suits educational animation, brand shorts, and AI music videos: use the smallest possible smoke set to expose character drift, uncontrollable shots, and audio masking before scaling generation.
 
-## Case study 3: `mahjong-game`—schedule multi-Agent development with an Issue graph
-
-[Mahjong King](https://github.com/lov-team/mahjong-game) decomposes a large Godot project into `Spec → Epic → Issue → Agent Task → Evidence`. For E10, “Personal Space, Inventory, and Match Loadout,” [#424](https://github.com/lov-team/mahjong-game/issues/424)–[#433](https://github.com/lov-team/mahjong-game/issues/433) form a directed acyclic graph across the product contract, schema, control-plane API, match-start deduction transaction, Godot projection, lobby/character pages, and full regression. These leaf Issues were completed in sequence from 2026-08-06 through 2026-08-09.
-
-```mermaid
-graph LR
-  A["#424 contract"] --> B["#425 schema"]
-  B --> C["#426 API"]
-  B --> F["#429 lobby entry"]
-  C --> D["#427 match-start transaction"]
-  C --> E["#428 Godot projection"]
-  E --> F["#429 lobby entry"]
-  E --> G["#430 characters and equipment"]
-  F --> G
-  K["#439 usage-semantics correction"] --> F
-  K --> G
-  D --> H["#431 match-start closure"]
-  E --> H
-  G --> H
-  D --> I["#432 wishes and uses"]
-  F --> I
-  G --> I
-  K --> H
-  K --> I
-  H --> J["#433 full regression"]
-  I --> J
-  K --> J
-```
-
-Multi-Agent collaboration is not “opening many chat windows at once.” It follows four scheduling constraints:
-
-1. `agent-task-supervisor` starts only ready Issues whose hard dependencies are satisfied, and excludes file-level soft conflicts before dispatch.
-2. Every `codex-app-development` worker uses an isolated task/worktree and autonomously completes planning, TDD, implementation, and self-testing.
-3. Multiple workers are awaited through per-task cursors; whichever finishes first is reviewed first, with no batch polling and no fast task waiting for a slow one.
-4. The parent never accepts a worker's self-report as evidence. It independently checks the cumulative diff, tests, artifacts, PR, and remote SHA; P0–P2 findings return to the original worker for rework.
-
-E11, “Shared Charge Meter and Ultimate Moves,” demonstrates fork/join further: [#449](https://github.com/lov-team/mahjong-game/issues/449) unlocks #450/#451 simultaneously, after which energy, protocol, items, and abilities for 12 characters advance in parallel before joining at HUD, AI/simulation, and [#460 full acceptance](https://github.com/lov-team/mahjong-game/issues/460). This pattern fits long-running projects spanning frontend, backend, protocols, content, and QA.
-
-## Case study 4: Image, video, speech, and music generation
+## Case study 3: Image, video, speech, and music generation
 
 | Goal | Skill combination | Completed example |
 | --- | --- | --- |
@@ -226,7 +158,7 @@ E11, “Shared Charge Meter and Ultimate Moves,” demonstrates fork/join furthe
 
 The shared rule for media generation is: **smoke one item before batching; save the raw response and task ID before downloading; finally inspect the real file instead of treating an API “success” response as delivery.**
 
-## Case study 5: Snowy Forbidden City paper zine—turn an image workflow into video with Remotion
+## Case study 4: Snowy Forbidden City paper zine—turn an image workflow into video with Remotion
 
 “How does an ordinary photo become a vintage-paper journal page?” This case breaks the transformation of a snowy Forbidden City photo into a paper poster into eight readable steps: source arrival, prompt compilation, subject reduction, expanded negative space, paper aging, vermilion registration, final reveal, and Before/After. `remotion-video-production` turns the operating logic, shots, captions, and sound into a reproducible 35-second vertical case film.
 
@@ -286,14 +218,6 @@ Do not force-overwrite an existing target. Audit the difference first and preser
 Name the Skill directly in Codex:
 
 ```text
-Use $agent-task-supervisor to supervise these tasks with low noise and independently accept them after delivery.
-
-Use $agent-task-supervisor to decompose this Spec into an Epic/Issue dependency graph, start only ready Issues in Codex App, and close the graph bottom-up with Evidence.
-
-Use $codex-app-development to create an isolated GPT-5.6 Sol worker with thinking selected by task difficulty. Let the worker plan autonomously, implement with TDD, and self-test; have the current task independently Review the cumulative diff and return P0–P2 findings to the original session.
-
-Use $github-issue-pipeline to decompose this Epic into dependent GitHub Issues, periodically dispatch ready Issues, accept the corresponding PRs, then merge them and close the Issues.
-
 Use $content-pipeline to turn this Chinese article into a Xiaohongshu image-post set, preserve its meaning, confirm the cover direction first, and deliver a recoverable local package.
 
 Use $video-production to turn this product idea into a 30-second vertical video. I have not selected a production path, so first ask whether to use Remotion or a video model.
@@ -328,8 +252,6 @@ Use $ui-ux-imitation-development to align the current interface with this refere
 | Grok / Seedance / H3 / Kling / Gemini Omni | `LOVBROWSER_API_KEY` or local `OPENAI_API_KEY` | All media Skills share one key; real calls are billed, so run one smoke first |
 | Suno / Fish Audio | `LOVBROWSER_API_KEY` or `OPENAI_API_KEY` | Real calls consume credits; basic tests do not call external services |
 | Official proactive / low-balance recharge | Run `python3 shared/akasha_recharge.py` to create a payment session; choose the amount on the LovBrowser page | Proactive recharge does not require a low balance; official new-api only; the Agent returns only the clickable `publicPageUrl`, shows no QR code, and never leaks keys or tickets |
-| Two-layer Codex App tasks | Supervising task plus an isolated Sol worker task/worktree with difficulty-based thinking | Supervisor sends the contract; worker plans and implements autonomously; supervisor independently accepts the full diff. Only CLI TUI workers retain three layers |
-| CLI worker | Corresponding locally installed CLI, macOS Terminal, and tmux | Recheck `--version` and `--help` on first use or after a version change |
 | Video editing and sourcing | FFmpeg/ffprobe; yt-dlp additionally for web downloads | On macOS use `brew install ffmpeg yt-dlp`; after download, probe the media and record its source and hash |
 
 ## Validation

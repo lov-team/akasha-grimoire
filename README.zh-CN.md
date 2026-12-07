@@ -4,8 +4,8 @@
 
 **把一次成功的 Agent 协作，沉淀成团队可以反复调用的能力。**
 
-[![Agent Skills](https://img.shields.io/badge/Agent_Skills-28-6C5CE7?style=flat-square)](#能力目录)
-[![Best on Codex App](https://img.shields.io/badge/Best_on-Codex_App-111827?style=flat-square)](#graph-engineering)
+[![Agent Skills](https://img.shields.io/badge/Agent_Skills-26-6C5CE7?style=flat-square)](#能力目录)
+[![Best on Codex App](https://img.shields.io/badge/Best_on-Codex_App-111827?style=flat-square)](#能力目录)
 [![Languages](https://img.shields.io/badge/Languages-中文_·_English_·_日本語-2D9CDB?style=flat-square)](#)
 [![Source of Truth](https://img.shields.io/badge/Source_of_Truth-Git-2EA44F?style=flat-square)](#为什么使用)
 [![License: Apache 2.0 + Commercial](https://img.shields.io/badge/License-Apache_2.0_%2B_Commercial-F59E0B?style=flat-square)](LICENSE)
@@ -36,36 +36,18 @@ Akasha Grimoire 是团队共享的 Agent Skill 合集，最佳使用环境是 **
 - **合同优先**：先明确触发条件、输入输出、禁止项和完成标准。
 - **事实驱动**：CLI 版本、参数、端点和限制以当前运行环境及可靠实现为准。
 - **低噪声执行**：把固定轮询和机械动作交给脚本，保留 token 给判断与 Review。
-- **独立验收**：worker 自述不能替代累计 diff、测试、产物和远端事实核查。
+- **独立验收**：执行自述不能替代累计 diff、测试、产物和远端事实核查。
 - **唯一事实源**：仓库是通用 Skill 的唯一来源，本地通过符号链接安装。
-
-## Graph Engineering
-
-Graph Engineering 把交付建模为一张可追踪的工作图，而不是一串临时 prompt：
-
-`Spec → Epic → Issue → Agent Task → Evidence`
-
-| 层级 | 职责 |
-| --- | --- |
-| **Spec** | 定义目标、边界、非目标、关键决策和最终验收，作为根合同 |
-| **Epic** | 把 Spec 拆成里程碑子图，组织跨 Issue 依赖和汇总验收 |
-| **Issue** | 最小可执行节点，包含 owner、范围、依赖、输出与验证 |
-| **Agent Task** | Issue 在 Codex App 或外部 worker 中的运行实例，不替代 Issue 事实 |
-| **Evidence** | 用 diff、测试、产物、Review 与远端 SHA 关闭 Issue，并向上关闭 Epic 和 Spec |
-
-所有需要实施和验收的工作都由 Issue 驱动。任务必须映射到 Issue；依赖以 `depends_on`、`blocks`、`produces`、`validates` 关系边表达；只有依赖已满足的节点才能并行。方向变化先更新 Spec/Epic/Issue，完成状态则按 Evidence 自底向上汇总。Codex App 负责展示任务、承载隔离 worktree、长等待与验收闭环，因此是这套方法的首选控制平面。
 
 ## 能力目录
 
-仓库当前包含 **28 个 Skill**。可以只安装一个，也可以组合成从内容理解、媒体生成、剪辑 QA 到多 Agent 开发和发布的完整流水线。
+仓库当前包含 **26 个 Skill**。可以只安装一个，也可以组合成从内容理解、媒体生成、剪辑 QA 到多平台发布的完整流水线。
 
 ### 最近更新
 
 - **并行内容分发**：`multi-platform-video-publishing` 统一抖音、小红书、B站和视频号的账号校验、平台化文案、上传、台账与远端核验。
-- **事件驱动多 Agent**：`agent-task-supervisor` 与 `codex-app-development` 已收敛为两层结构；多个隔离 worker 先完成先验收，主任务独立审阅 diff 和复跑风险验证。
-- **GitHub 异步流水线**：`github-issue-pipeline` 用 Issue、label、comment 和 PR 串起需求、开发与 Review 三种异步角色。
-- **UI 对标与视觉收敛**：`ui-ux-imitation-development` 用同视口截图、半透明叠加和差异热区驱动界面修改。
-- **视频能力扩展**：新增/增强 Gemini Omni 视频编辑、Seedance 尾帧续拍、H3/Kling 游戏 PV、视频号口播以及秒级导演提示词。
+- **UI 对标与视觉收敛**：`ui-ux-imitation-development` 与 `design-tool-closed-loop` 用同视口截图、半透明叠加和差异热区驱动界面与设计稿收敛。
+- **视频能力扩展**：新增/增强 Gemini Omni 视频编辑、Seedance 尾帧续拍、H3/Kling 游戏 PV、视频号口播（Fish STT 强制对齐、Apple Vision 编码帧几何门禁与参考母版封面返修状态机）以及秒级导演提示词。
 - **Remotion 成片引擎**：`remotion-video-production` 固化 video-shotcraft 镜头卡、准确 Demo、可追溯 SFX 清单、确定性渲染和独立终检。
 
 ### 凭证与入口
@@ -73,13 +55,6 @@ Graph Engineering 把交付建模为一张可追踪的工作图，而不是一�
 | Skill | 适用场景 | 核心能力 |
 | --- | --- | --- |
 | [`akasha-key-setup`](skills/akasha-key-setup/) | 首次使用媒体 Skill 或管理 new-api 凭证 | LovBrowser 设备授权、Key 本地保存、连通性验证、取消与回滚 |
-
-### 协作与治理
-
-| Skill | 适用场景 | 核心能力 |
-| --- | --- | --- |
-| [`agent-task-supervisor`](skills/agent-task-supervisor/) | 用 Spec/Epic/Issue 图谱监工多个任务 | 两层任务结构、依赖调度、隔离 worker、逐任务 cursor、先完成先验收与独立 Evidence 核查 |
-| [`github-issue-pipeline`](skills/github-issue-pipeline/) | 通过 GitHub 异步推进多任务开发 | Epic/Issue 创建、ready Issue 派发、PR Review、label/comment 状态机与合并闭环 |
 
 ### 内容生产
 
@@ -104,6 +79,7 @@ Graph Engineering 把交付建模为一张可追踪的工作图，而不是一�
 | [`seedance-video-generation`](skills/seedance-video-generation/) | Seedance 文生、图生、首尾帧和多参考视频 | 秒级导演提示、模型级约束、异步轮询、安全下载和成片探测 |
 | [`seedance-video-continuation`](skills/seedance-video-continuation/) | 从已有 MP4 尾帧继续生成 | 最后有效帧提取、首帧续拍、连续性提示、分段拼接与复验 |
 | [`h3-kling-video-generation`](skills/h3-kling-video-generation/) | MiniMax H3 Max/H3、Kling 镜头和游戏 PV | T2V/I2V/参考生视频、导演式 Prompt、二维动画/MG/UI 合成、模型校验和 MP4 下载 |
+| [`minimax-h3-lip-sync`](skills/minimax-h3-lip-sync/) | 单张人物图与音频对口型说话视频 | MiniMax H3 Max lip-sync 异步合成、时长与 MP4 校验、seed 固定复现 |
 | [`comfyui-minimax-h3`](skills/comfyui-minimax-h3/) | 本地 ComfyUI + MiniMax H3 视频生成/编辑/2K 超分与设定卡底层引擎 | FastH3 二采有声 T2V、多参考 Ref2VA、首帧 I2V、Regenerate-2K 超分、MOSS 设定卡与双卡 WDDM 锁页内存护栏 |
 | [`minimax-h3-op-remix`](skills/minimax-h3-op-remix/) | 本地 ComfyUI + MiniMax H3 Ref2VA 动画 OP/MV 角色与文字全片替换 | Cast 连续性合同、帧级零穿帮切镜、六段式 Context-IR、多人双轮级联、全片 MAD 穿帮扫描与视频号 9:16 导出 |
 | [`gemini-omni-video-generation`](skills/gemini-omni-video-generation/) | Gemini Omni 视频生成与视频编辑 | 公开素材/历史任务续接、任务轮询、MP4 校验和意外音轨诊断 |
@@ -120,19 +96,14 @@ Graph Engineering 把交付建模为一张可追踪的工作图，而不是一�
 | [`grok-media-generation`](skills/grok-media-generation/) | Grok 图片/视频生成与编辑 | 稳定版/预览版端点、图片编辑、视频任务轮询、结果解析和真实文件验收 |
 | [`fish-audio-speech`](skills/fish-audio-speech/) | TTS、STT、声线搜索/克隆与角色配音 | 公开/私人声线、情感控制、逐角色绑定、时间戳转写和音频落盘 |
 | [`suno-music-generation`](skills/suno-music-generation/) | 歌曲、歌词或纯音乐生成 | 异步任务、本地静默轮询、多候选音频/封面下载和逐项验收 |
+| [`codex-live-voice`](skills/codex-live-voice/) | 经 new-api Codex gpt-live 通道做实时双工语音 | WebRTC 上行音频 + WebSocket 事件/音频通道、可朗读 TTS 转 WAV 与链路探测 |
 
-### App 子任务与 CLI 开发 worker
+### 界面与视觉对标
 
-默认代码开发采用两层闭环：**监工任务定义需求合同与验收条件 → 创建隔离 Codex App worker 自主计划、TDD 实现和自测 → 监工任务独立审阅累计 diff、复跑必要验证并完成 Git 交付**。并行 worker 使用独立 worktree 和逐任务 cursor，任一任务完成后立即验收，不等待同批其他任务。用户点名 CLI TUI worker 时，才切换为 Epic 监工 → Issue 负责/验收 → CLI developer 三层分工。
-
-| Skill | Worker / 场景 | 特点 |
+| Skill | 适用场景 | 特点 |
 | --- | --- | --- |
-| [`codex-app-development`](skills/codex-app-development/) | 默认代码开发 worker | GPT-5.6 Sol、按难度选择 thinking、隔离 worktree、Red → Green → Refactor、独立 diff Review |
-| [`claude-code-cli-development`](skills/claude-code-cli-development/) | 用户指定 Claude Code | 可见 Terminal + tmux、状态/交付文件、同会话返工与父层验收 |
-| [`codex-cli-development`](skills/codex-cli-development/) | 用户指定 Codex CLI/TUI | 单一交互会话中的计划、Red 门、实现、Review 与返工 |
-| [`gemini-cli-development`](skills/gemini-cli-development/) | 用户指定 Gemini CLI | 前端与通用开发、可见 TUI、状态交付和独立验收 |
-| [`grok-cli-development`](skills/grok-cli-development/) | 用户指定 Grok CLI | 边界明确的小型代码/UI 任务，也可生成视觉与视频概念 |
 | [`ui-ux-imitation-development`](skills/ui-ux-imitation-development/) | 让现有界面对齐参考产品 | 参考/现状同视口截图、叠加差异、范围确认、修改和复截图验证 |
+| [`design-tool-closed-loop`](skills/design-tool-closed-loop/) | HTML/设计稿精确像素渲染与叠加比对 | 无头浏览器固定尺寸光栅化、半透明叠加、差异热力图与网格排序 |
 
 ## 案例一：`lov-talk`——把 6 分钟随手口播剪成可发布成片
 
@@ -170,45 +141,7 @@ Graph Engineering 把交付建模为一张可追踪的工作图，而不是一�
 
 这套流程适合知识动画、品牌短片和 AI MV：先用最少的 smoke 暴露角色漂移、镜头不可控和声音遮蔽问题，再扩大生成规模。
 
-## 案例三：`mahjong-game`——用 Issue 图调度多 Agent 开发
-
-[麻将王](https://github.com/lov-team/mahjong-game) 把大型 Godot 项目拆成 `Spec → Epic → Issue → Agent Task → Evidence`。以 E10“个人空间、背包与出场配置”为例，[#424](https://github.com/lov-team/mahjong-game/issues/424)—[#433](https://github.com/lov-team/mahjong-game/issues/433) 将产品合同、schema、control-plane API、开局扣次事务、Godot 投影、大厅/雀士页和总回归组成有向无环图；这些叶子 Issue 已在 2026-08-06 至 2026-08-09 依次完成。
-
-```mermaid
-graph LR
-  A["#424 合同"] --> B["#425 schema"]
-  B --> C["#426 API"]
-  B --> F["#429 大厅入口"]
-  C --> D["#427 开局事务"]
-  C --> E["#428 Godot 投影"]
-  E --> F["#429 大厅入口"]
-  E --> G["#430 雀士与装备"]
-  F --> G
-  K["#439 次数语义纠偏"] --> F
-  K --> G
-  D --> H["#431 开局收口"]
-  E --> H
-  G --> H
-  D --> I["#432 祈愿与次数"]
-  F --> I
-  G --> I
-  K --> H
-  K --> I
-  H --> J["#433 总回归"]
-  I --> J
-  K --> J
-```
-
-多 Agent 协作不是“同时开很多聊天框”，而是遵守四条调度约束：
-
-1. `agent-task-supervisor` 只启动硬依赖已满足的 ready Issue，并在派发前排除文件级软冲突。
-2. 每个 `codex-app-development` worker 使用隔离 task/worktree，自主完成计划、TDD、实现和自测。
-3. 多 worker 按逐任务 cursor 等待；谁先完成就先审阅谁，不做整批轮询，也不让快任务等待慢任务。
-4. 父层不采信 worker 自述，必须独立检查累计 diff、测试、产物、PR 和远端 SHA；P0—P2 问题发回原 worker 继续返工。
-
-E11“共享充能条与超必杀”进一步展示了 fork/join：[#449](https://github.com/lov-team/mahjong-game/issues/449) 同时解锁 #450/#451，随后并行推进能量、协议、道具和 12 名角色能力，最后在 HUD、AI/模拟和 [#460 总验收](https://github.com/lov-team/mahjong-game/issues/460) 汇合。它适合跨前端、后端、协议、内容与 QA 的长期项目。
-
-## 案例四：生图、生视频、生语音与生歌
+## 案例三：生图、生视频、生语音与生歌
 
 | 目标 | Skill 组合 | 已完成样例 |
 | --- | --- | --- |
@@ -225,7 +158,7 @@ E11“共享充能条与超必杀”进一步展示了 fork/join：[#449](https:
 
 媒体生成的共同原则是：**先单个 smoke，再批量；先保存原始响应与任务 ID，再下载；最后检查真实文件，而不是把接口返回“成功”当成交付完成。**
 
-## 案例五：雪后故宫旧纸手帐——用 Remotion 把图片流程做成视频
+## 案例四：雪后故宫旧纸手帐——用 Remotion 把图片流程做成视频
 
 “一张普通照片，如何变成旧纸手帐？”这个案例把一张雪后故宫照片到旧纸海报的变化拆成 8 个可读步骤：原图进入、Prompt 编译、主体缩小、扩大留白、纸张做旧、朱红套印、成片揭晓和 Before/After。`remotion-video-production` 负责把操作逻辑、镜头、字幕和声音编排成一支可重复渲染的 35 秒竖屏 Case Film。
 
@@ -285,14 +218,6 @@ done
 在 Codex 中直接点名 Skill：
 
 ```text
-使用 $agent-task-supervisor 轻量监工这些任务，并在交付后独立验收。
-
-使用 $agent-task-supervisor 把这份 Spec 拆成 Epic/Issue 依赖图，在 Codex App 中只启动已就绪的 Issue，并用证据自底向上关闭整张图。
-
-使用 $codex-app-development 创建 GPT-5.6 Sol、按任务难度选择 thinking 的隔离 worker；让 worker 自主计划、TDD 实现和自测，当前任务独立 Review 累计 diff，并把 P0–P2 发回原会话。
-
-使用 $github-issue-pipeline 把这份 Epic 拆成带依赖的 GitHub Issue；定时派发 ready Issue，验收对应 PR，通过后合并并关闭 Issue。
-
 使用 $content-pipeline 把这篇中文文章制作成一套小红书图文；保留原意，先确认封面方向，最后交付可恢复的本地内容包。
 
 使用 $video-production 把这份产品创意制作成 30 秒竖屏视频；我还没有指定制作路线，请先询问使用 Remotion 还是视频大模型。
@@ -327,8 +252,6 @@ done
 | Grok / Seedance / H3 / Kling / Gemini Omni | `LOVBROWSER_API_KEY` 或本地 `OPENAI_API_KEY` | 所有媒体 Skill 共用一把 Key；真实调用会计费，先做单个 smoke |
 | Suno / Fish Audio | `LOVBROWSER_API_KEY` 或 `OPENAI_API_KEY` | 真实调用会消耗额度；基础测试不调用外部服务 |
 | 官方主动/余额不足充值 | 运行 `python3 shared/akasha_recharge.py` 创建支付会话；金额在 LovBrowser 页面选择 | 主动充值不需要余额不足；仅官方 new-api；Agent 只给出可点击的 `publicPageUrl`，不显示二维码；不泄露 Key/票据 |
-| Codex App 两层任务 | 监工 task、Sol 按难度选择 thinking 的隔离 worker task/worktree | 监工下发合同；worker 自主计划和实现；监工独立验收完整 diff。仅 CLI TUI worker 保留三层分工 |
-| CLI worker | 本机已安装的对应 CLI、macOS Terminal、tmux | 首次使用或版本变化时重新核对 `--version` 与 `--help` |
 | 视频剪辑与素材 | FFmpeg/ffprobe；网页下载另需 yt-dlp | macOS 可使用 `brew install ffmpeg yt-dlp`；下载后仍必须探测媒体并记录来源与哈希 |
 
 ## 验证
