@@ -11,7 +11,7 @@ description: 通过 new-api 的 Suno 异步任务接口生成歌曲，在本地�
 
 1. 明确采用歌曲描述还是自定义歌词；二者只选一种。
 2. 自定义歌词模式必须同时提供标题和风格；描述模式不要伪装成歌词模式。
-3. 当前 Kie 音乐生成文档的最新模型为 `V5_5`，脚本默认显式传入它；只有目标环境明确由服务端选择模型时才传 `--model server-default`。
+3. Kie 已停用 V6 之前的 Suno 模型。脚本默认传 `V6`，可选 `V6_MINI`（更快）与 `V6_WILD`（更大胆）。只有目标环境明确由服务端选择模型时才传 `--model server-default`。
 4. 确认输出目录和覆盖策略。不要把 API key 写入参数、日志、仓库或交付文件。
 5. 需要核对端点、字段或状态时，读取 [references/new-api-contract.md](references/new-api-contract.md)。
 
@@ -28,7 +28,7 @@ description: 通过 new-api 的 Suno 异步任务接口生成歌曲，在本地�
 python3 scripts/suno_music.py \
   --description "温暖克制的人文纪录片配乐，极简钢琴、柔和氛围弦乐、无鼓点高潮，留出清晰旁白空间" \
   --instrumental \
-  --model V5_5 \
+  --model V6 \
   --output-dir ./staging/suno
 
 # 自定义歌词模式
@@ -36,7 +36,8 @@ python3 scripts/suno_music.py \
   --lyrics-file ./lyrics.txt \
   --title "夜航" \
   --style "Mandopop, synthwave, female vocal" \
-  --model V5_5 \
+  --model V6 \
+  --duration 150 \
   --output-dir ./staging/suno
 ```
 
@@ -47,7 +48,10 @@ python3 scripts/suno_music.py \
 按需使用：
 
 - `--instrumental`：生成纯音乐；
-- `--model <id>`：默认 `V5_5`；若接口返回 HTTP 400，先核对目标渠道实际支持的模型，而不是反复重试同一请求；
+- `--model V6|V6_MINI|V6_WILD`：默认 `V6`；若接口返回 HTTP 400，先核对目标渠道实际支持的模型，而不是反复重试同一请求；
+- `--negative-tags`：排除的风格或特征；
+- 仅自定义歌词模式：`--duration`（10–360 秒）、`--vocal-gender m|f`、`--variety 0-4`、`--style-weight`、`--weirdness`（0–1）；
+- 仅描述模式：`--reference-audio`、`--reference-image`（最多 5）、`--reference-video`（最多 1）传公开 HTTPS 参考，合计不超过 10；
 - `--model server-default`：明确要求省略 `mv`，让目标 new-api 环境自行选择版本；
 - `--timeout-seconds`、`--poll-seconds`：调整本地等待窗口；
 - `--download-video`：结果提供视频时一并下载；
@@ -68,4 +72,4 @@ python3 scripts/suno_music.py \
 
 讲解版与纯 MV 版的配乐目标必须分开管理。讲解版优先保留旁白可懂度，并记录音乐候选、裁切区间、淡出尾巴和混音电平；纯 MV 版才以完整歌曲结构和音乐高潮为主，不得把同一混音直接覆盖两个版本。
 
-任务失败、超时、结果缺少 `audio_url`、结果 URL 使用非 HTTP(S) 协议或下载内容为空时，不得宣称成功。HTTP 400 且省略 `mv` 时，优先显式重试当前文档最新的 `--model V5_5`；已显式使用 `V5_5` 仍失败则停止并核对渠道模型。保留 task id 供同一任务诊断，不回显签名 URL。
+任务失败、超时、结果缺少 `audio_url`、结果 URL 使用非 HTTP(S) 协议或下载内容为空时，不得宣称成功。HTTP 400 且省略 `mv` 时，显式重试 `--model V6`；已显式使用 V6 系列仍失败则停止并核对渠道模型。保留 task id 供同一任务诊断，不回显签名 URL。

@@ -21,7 +21,9 @@ TERMINAL_SUCCESS = "SUCCESS"
 TERMINAL_FAILURE = "FAILURE"
 DEFAULT_TIMEOUT_SECONDS = 1200.0
 DEFAULT_POLL_SECONDS = 5.0
-DEFAULT_MODEL = "V5_5"
+DEFAULT_MODEL = "V6"
+SUNO_MODELS = ("V6", "V6_MINI", "V6_WILD")
+CUSTOM_ONLY_FIELDS = ("duration", "vocal_gender", "variety", "style_weight", "weirdness")
 DEFAULT_BASE_URL = "https://newapi.1234bot.com/v1"
 
 
@@ -283,6 +285,26 @@ def _submit(
             payload["tags"] = args.style
     if args.model:
         payload["mv"] = args.model
+    if args.negative_tags:
+        payload["negative_tags"] = args.negative_tags
+    for field, key in (
+        ("duration", "duration"),
+        ("vocal_gender", "vocal_gender"),
+        ("variety", "variety"),
+        ("style_weight", "style_weight"),
+        ("weirdness", "weirdness_constraint"),
+    ):
+        value = getattr(args, field)
+        if value is not None:
+            payload[key] = value
+    for field, key in (
+        ("reference_image", "image_urls"),
+        ("reference_audio", "audio_urls"),
+        ("reference_video", "video_urls"),
+    ):
+        values = getattr(args, field)
+        if values:
+            payload[key] = list(values)
 
     response = _request_json(
         "POST",
@@ -430,8 +452,18 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--model",
         default=DEFAULT_MODEL,
-        help=f"explicit upstream Suno model id (default: {DEFAULT_MODEL}; use server-default to omit mv)",
+        choices=(*SUNO_MODELS, "server-default"),
+        help=f"Suno model (default: {DEFAULT_MODEL}; server-default omits mv)",
     )
+    parser.add_argument("--negative-tags", help="styles or traits to exclude")
+    parser.add_argument("--duration", type=int, help="target length in seconds, 10-360, lyrics mode only")
+    parser.add_argument("--vocal-gender", choices=("m", "f"), help="vocal gender preference, lyrics mode only")
+    parser.add_argument("--variety", type=int, choices=range(0, 5), help="result diversity 0-4, lyrics mode only")
+    parser.add_argument("--style-weight", type=float, help="style adherence 0-1, lyrics mode only")
+    parser.add_argument("--weirdness", type=float, help="creative deviation 0-1, lyrics mode only")
+    parser.add_argument("--reference-image", action="append", default=[], help="HTTPS image reference, description mode only")
+    parser.add_argument("--reference-audio", action="append", default=[], help="HTTPS audio reference, description mode only")
+    parser.add_argument("--reference-video", action="append", default=[], help="HTTPS video reference, description mode only")
     parser.add_argument(
         "--base-url",
         help=f"new-api host root or /v1 API root (default: {DEFAULT_BASE_URL})",
@@ -454,6 +486,22 @@ def main(argv: list[str] | None = None) -> int:
         raise SystemExit("title/style are only valid with --lyrics-file")
     if args.lyrics_file and (not args.title or not args.style):
         raise SystemExit("custom lyrics mode requires both --title and --style")
+    if args.description:
+        used = [field for field in CUSTOM_ONLY_FIELDS if getattr(args, field) is not None]
+        if used:
+            raise SystemExit(f"{', '.join('--' + f.replace('_', '-') for f in used)} require --lyrics-file")
+    references = args.reference_image + args.reference_audio + args.reference_video
+    if references and not args.description:
+        raise SystemExit("--reference-* options require --description")
+    if len(args.reference_image) > 5 or len(args.reference_video) > 1 or len(references) > 10:
+        raise SystemExit("too many references: at most 5 images, 1 video, 10 total")
+    for value in references:
+        _parsed_http_url(value, "reference URL", allow_query=True)
+    if args.duration is not None and not 10 <= args.duration <= 360:
+        raise SystemExit("--duration must be between 10 and 360 seconds")
+    for flag, value in (("--style-weight", args.style_weight), ("--weirdness", args.weirdness)):
+        if value is not None and not 0 <= value <= 1:
+            raise SystemExit(f"{flag} must be between 0 and 1")
     if args.timeout_seconds <= 0 or args.poll_seconds <= 0:
         raise SystemExit("timeout and poll interval must be positive")
     if args.model == "server-default":

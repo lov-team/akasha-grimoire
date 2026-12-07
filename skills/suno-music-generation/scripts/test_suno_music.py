@@ -188,13 +188,83 @@ class SunoMusicTests(unittest.TestCase):
                     {
                         "make_instrumental": False,
                         "gpt_description_prompt": "warm acoustic city folk",
-                        "mv": "V5_5",
+                        "mv": "V6",
                     },
                 )
         finally:
             server.shutdown()
             server.server_close()
             thread.join(timeout=2)
+
+    def _submitted_payload(self, argv: list[str]) -> dict[str, object]:
+        args = suno_music._parser().parse_args(argv)
+        with mock.patch.object(
+            suno_music, "_request_json", return_value={"code": "success", "data": "task"}
+        ) as request:
+            suno_music._submit(args, "key", "https://example.com")
+        return request.call_args.args[3]
+
+    def test_lyrics_mode_forwards_v6_tuning_fields(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            lyrics = Path(temp_dir, "lyrics.txt")
+            lyrics.write_text("[Verse] night city", encoding="utf-8")
+            payload = self._submitted_payload(
+                [
+                    "--lyrics-file", str(lyrics), "--title", "Night", "--style", "synthwave",
+                    "--model", "V6_WILD", "--duration", "150", "--vocal-gender", "f",
+                    "--variety", "2", "--style-weight", "0.6", "--weirdness", "0.3",
+                    "--negative-tags", "metal", "--output-dir", temp_dir,
+                ]
+            )
+        self.assertEqual(
+            payload,
+            {
+                "make_instrumental": False,
+                "prompt": "[Verse] night city",
+                "title": "Night",
+                "tags": "synthwave",
+                "mv": "V6_WILD",
+                "negative_tags": "metal",
+                "duration": 150,
+                "vocal_gender": "f",
+                "variety": 2,
+                "style_weight": 0.6,
+                "weirdness_constraint": 0.3,
+            },
+        )
+
+    def test_description_mode_forwards_references(self) -> None:
+        payload = self._submitted_payload(
+            [
+                "--description", "lofi study beat",
+                "--reference-audio", "https://cdn.example/hum.mp3",
+                "--reference-image", "https://cdn.example/mood.png",
+                "--output-dir", "/tmp/unused",
+            ]
+        )
+        self.assertEqual(payload["mv"], "V6")
+        self.assertEqual(payload["audio_urls"], ["https://cdn.example/hum.mp3"])
+        self.assertEqual(payload["image_urls"], ["https://cdn.example/mood.png"])
+        self.assertNotIn("video_urls", payload)
+
+    def test_invalid_v6_options_fail_before_credentials(self) -> None:
+        cases = {
+            "require --lyrics-file": ["--description", "calm", "--duration", "60"],
+            "require --description": ["--lyrics-file", "x.txt", "--title", "T", "--style", "S", "--reference-audio", "https://cdn.example/a.mp3"],
+            "between 10 and 360": ["--lyrics-file", "x.txt", "--title", "T", "--style", "S", "--duration", "5"],
+            "between 0 and 1": ["--lyrics-file", "x.txt", "--title", "T", "--style", "S", "--weirdness", "1.5"],
+            "invalid reference URL": ["--description", "calm", "--reference-audio", "file:///etc/passwd"],
+        }
+        blocked = AssertionError("credentials must not be read")
+        with mock.patch.object(suno_music, "_base_url", side_effect=blocked), mock.patch.object(
+            suno_music, "_api_key", side_effect=blocked
+        ):
+            for fragment, argv in cases.items():
+                with self.subTest(fragment), self.assertRaises(SystemExit) as caught:
+                    suno_music.main([*argv, "--output-dir", "/tmp/unused"])
+                self.assertIn(fragment, str(caught.exception))
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            suno_music._parser().parse_args(["--description", "calm", "--model", "V5_5", "--output-dir", "/tmp/x"])
 
     def test_malformed_success_has_no_ok_output(self) -> None:
         responses = [
@@ -207,12 +277,8 @@ class SunoMusicTests(unittest.TestCase):
         self.assertNotIn("OK", stdout.getvalue())
 
     def test_server_default_omits_mv(self) -> None:
-        args = mock.Mock(
-            instrumental=True,
-            description="minimal piano underscore",
-            lyrics_file=None,
-            model=None,
-        )
+        args = suno_music._parser().parse_args(["--description", "minimal piano underscore", "--output-dir", "/tmp/unused", "--instrumental", "--model", "server-default"])
+        args.model = None
         with mock.patch.object(
             suno_music,
             "_request_json",
@@ -224,12 +290,7 @@ class SunoMusicTests(unittest.TestCase):
         self.assertNotIn("mv", payload)
 
     def test_submit_accepts_current_generic_queued_response(self) -> None:
-        args = mock.Mock(
-            instrumental=False,
-            description="cinematic indie pop",
-            lyrics_file=None,
-            model="V4_5",
-        )
+        args = suno_music._parser().parse_args(["--description", "cinematic indie pop", "--output-dir", "/tmp/unused"])
         with mock.patch.object(
             suno_music,
             "_request_json",
@@ -246,12 +307,7 @@ class SunoMusicTests(unittest.TestCase):
             )
 
     def test_submit_rejects_response_without_task_id(self) -> None:
-        args = mock.Mock(
-            instrumental=False,
-            description="cinematic indie pop",
-            lyrics_file=None,
-            model="V4_5",
-        )
+        args = suno_music._parser().parse_args(["--description", "cinematic indie pop", "--output-dir", "/tmp/unused"])
         with mock.patch.object(
             suno_music,
             "_request_json",
