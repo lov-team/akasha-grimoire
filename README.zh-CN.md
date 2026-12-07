@@ -4,7 +4,7 @@
 
 **把一次成功的 Agent 协作，沉淀成团队可以反复调用的能力。**
 
-[![Agent Skills](https://img.shields.io/badge/Agent_Skills-27-6C5CE7?style=flat-square)](#能力目录)
+[![Agent Skills](https://img.shields.io/badge/Agent_Skills-24-6C5CE7?style=flat-square)](#能力目录)
 [![Best on Codex App](https://img.shields.io/badge/Best_on-Codex_App-111827?style=flat-square)](#能力目录)
 [![Languages](https://img.shields.io/badge/Languages-中文_·_English_·_日本語-2D9CDB?style=flat-square)](#)
 [![Source of Truth](https://img.shields.io/badge/Source_of_Truth-Git-2EA44F?style=flat-square)](#为什么使用)
@@ -18,11 +18,11 @@
 
 Akasha Grimoire 是团队共享的 Agent Skill 合集，最佳使用环境是 **Codex App**。它把任务边界、工具事实、执行脚本、低噪声等待和独立验收组织成可安装的能力包，让 Agent 在真实项目中少猜、少重复轮询，并用证据完成交付。其他兼容 Agent 与 CLI 仍可使用其中的独立 Skill。
 
-> **想直接体验图片、视频、语音和音乐生成？** 访问 [LovBrowser](https://lovbrowser.com) 注册账号并开通额度。阿卡夏秘典默认连接 `https://newapi.1234bot.com/v1`，拿到一把 new-api Key 后即可调用 GPT Image、Grok、Seedance、MiniMax H3 Max/H3、Kling、Gemini Omni、Fish Audio 与 Suno，无需逐项配置 Base URL。
+> **想直接体验图片、视频、语音和音乐生成？** 访问 [LovBrowser](https://lovbrowser.com) 注册账号并开通额度。阿卡夏秘典默认连接 `https://newapi.1234bot.com/v1`，拿到一把 new-api Key 后即可调用 GPT Image、MiniMax H3 Max/H3、Kling、Gemini Omni、Fish Audio 与 Suno，无需逐项配置 Base URL。
 
 ## 一分钟开通
 
-1. 在 Codex 中直接要求 GPT Image、Grok、Seedance、MiniMax H3 Max/H3、Kling、Gemini Omni、Fish Audio 或 Suno 执行媒体任务。
+1. 在 Codex 中直接要求 GPT Image、MiniMax H3 Max/H3、Kling、Gemini Omni、Fish Audio 或 Suno 执行媒体任务。
 2. Agent 会先用媒体 Skill 自己配置或默认的 URL，通过 `/v1/models` 验证本机已有的 `OPENAI_API_KEY`；可用就直接复用 Key，不读取 `OPENAI_BASE_URL`。
 3. 本地 OpenAI Key 不可用时，Agent 再验证统一的 `LOVBROWSER_API_KEY` 与用户凭证；媒体专用 Key 不参与。共享配置也不可用时才生成 LovBrowser 设备授权二维码，并同时显示可点击链接与短码。
 4. 用手机扫码，注册或登录后确认同一短码；本机随后自动轮询、保存、验证，并让最初的媒体任务继续一次。真实 Key 不经过对话、剪贴板或命令参数。
@@ -41,13 +41,13 @@ Akasha Grimoire 是团队共享的 Agent Skill 合集，最佳使用环境是 **
 
 ## 能力目录
 
-仓库当前包含 **27 个 Skill**。可以只安装一个，也可以组合成从内容理解、媒体生成、剪辑 QA 到多平台发布的完整流水线。
+仓库当前包含 **24 个 Skill**。可以只安装一个，也可以组合成从内容理解、媒体生成、剪辑 QA 到多平台发布的完整流水线。
 
 ### 最近更新
 
 - **并行内容分发**：`multi-platform-video-publishing` 统一抖音、小红书、B站和视频号的账号校验、平台化文案、上传、台账与远端核验。
 - **UI 对标与视觉收敛**：`ui-ux-imitation-development` 与 `design-tool-closed-loop` 用同视口截图、半透明叠加和差异热区驱动界面与设计稿收敛。
-- **视频能力扩展**：新增/增强 Gemini Omni 视频编辑、Seedance 尾帧续拍、H3/Kling 游戏 PV、视频号口播（Fish STT 强制对齐、Apple Vision 编码帧几何门禁与参考母版封面返修状态机）以及秒级导演提示词。
+- **视频能力扩展**：新增/增强 Gemini Omni 视频编辑、H3/Kling 游戏 PV、视频号口播（Fish STT 强制对齐、Apple Vision 编码帧几何门禁与参考母版封面返修状态机）以及秒级导演提示词。
 - **Remotion 成片引擎**：`remotion-video-production` 固化 video-shotcraft 镜头卡、准确 Demo、可追溯 SFX 清单、确定性渲染和独立终检。
 
 ### 凭证与入口
@@ -76,8 +76,6 @@ Akasha Grimoire 是团队共享的 Agent Skill 合集，最佳使用环境是 **
 | [`video-qc`](skills/video-qc/) | 生成片段、预览和成片验收 | 完整解码、黑帧/冻结/静音/响度/字幕、代表帧与连续性审阅 |
 | [`wechat-channels-talking-head`](skills/wechat-channels-talking-head/) | 剪辑视频号口播、采访和知识讲解 | 语义粗剪、最终音轨逐字字幕、信息卡/画中画、封面、发布包与防过剪复验 |
 | [`article-to-short-video`](skills/article-to-short-video/) | 把中文长文、人物故事或观点稿制作成标题主导的 Remotion 竖屏短视频 | 旁白分页确认、逐页排版动效、声音合成样片、实际语音时间线、多轨混音、完整句字幕与成片确认 |
-| [`seedance-video-generation`](skills/seedance-video-generation/) | Seedance 文生、图生、首尾帧和多参考视频 | 秒级导演提示、模型级约束、异步轮询、安全下载和成片探测 |
-| [`seedance-video-continuation`](skills/seedance-video-continuation/) | 从已有 MP4 尾帧继续生成 | 最后有效帧提取、首帧续拍、连续性提示、分段拼接与复验 |
 | [`h3-kling-video-generation`](skills/h3-kling-video-generation/) | MiniMax H3 Max/H3、Kling 镜头和游戏 PV | T2V/I2V/参考生视频、导演式 Prompt、二维动画/MG/UI 合成、模型校验和 MP4 下载 |
 | [`minimax-h3-lip-sync`](skills/minimax-h3-lip-sync/) | 单张人物图与音频对口型说话视频 | MiniMax H3 Max lip-sync 异步合成、长音频静音切分与无缝回拼、时长与 MP4 校验 |
 | [`latentsync-video-lip-sync`](skills/latentsync-video-lip-sync/) | 真人视频底板与长音频全片对口型合成 | LatentSync 视频对视频口型重绘、`pingpong` 循环底板、本地静音底板预处理与 MP4 校验 |
@@ -86,7 +84,7 @@ Akasha Grimoire 是团队共享的 Agent Skill 合集，最佳使用环境是 **
 | [`gemini-omni-video-generation`](skills/gemini-omni-video-generation/) | Gemini Omni 视频生成与视频编辑 | 公开素材/历史任务续接、任务轮询、MP4 校验和意外音轨诊断 |
 | [`multi-platform-video-publishing`](skills/multi-platform-video-publishing/) | 将已验收成片发布到四个平台 | 并行账号校验与上传、平台化文案、SHA 防重、台账、远端状态核验与恢复 |
 
-未指定成片引擎时，`video-production` 先询问 Remotion 或视频大模型；明确点名 Remotion、video-shotcraft 或具体视频模型时直接进入对应路线。视频大模型路线按镜头需求选择 H3、Grok 或 Seedance；静态视觉、旁白和音乐分别路由到 GPT Image、Fish Audio 与 Suno。网页视频下载额外需要 `yt-dlp`，确定性剪辑和 QA 需要 FFmpeg/ffprobe；正式分发需要已登录的 `mpau` 运行时。
+未指定成片引擎时，`video-production` 先询问 Remotion 或视频大模型；明确点名 Remotion、video-shotcraft 或具体视频模型时直接进入对应路线。视频大模型路线按镜头需求选择 H3、Kling 或 Gemini Omni；静态视觉、旁白和音乐分别路由到 GPT Image、Fish Audio 与 Suno。网页视频下载额外需要 `yt-dlp`，确定性剪辑和 QA 需要 FFmpeg/ffprobe；正式分发需要已登录的 `mpau` 运行时。
 
 ### 图像、游戏与音频
 
@@ -94,7 +92,6 @@ Akasha Grimoire 是团队共享的 Agent Skill 合集，最佳使用环境是 **
 | --- | --- | --- |
 | [`game-asset-forge`](skills/game-asset-forge/) | 角色、场景、UI、图标、Tileset、Sprite 和动画帧 | 资产合同、先 smoke 后批量、透明度/halo、角色一致性、动画循环和引擎导入验收 |
 | [`gpt-image-generation`](skills/gpt-image-generation/) | GPT Image 或 Gemini 参考图生图/改图 | generations/edits、多参考合成、安全落盘、真实格式/像素校验和端点诊断 |
-| [`grok-media-generation`](skills/grok-media-generation/) | Grok 图片/视频生成与编辑 | 稳定版/预览版端点、图片编辑、视频任务轮询、结果解析和真实文件验收 |
 | [`fish-audio-speech`](skills/fish-audio-speech/) | TTS、STT、声线搜索/克隆与角色配音 | 公开/私人声线、情感控制、逐角色绑定、时间戳转写和音频落盘 |
 | [`suno-music-generation`](skills/suno-music-generation/) | 歌曲、歌词或纯音乐生成 | 异步任务、本地静默轮询、多候选音频/封面下载和逐项验收 |
 | [`codex-live-voice`](skills/codex-live-voice/) | 经 new-api Codex gpt-live 通道做实时双工语音 | WebRTC 上行音频 + WebSocket 事件/音频通道、可朗读 TTS 转 WAV 与链路探测 |
@@ -142,12 +139,11 @@ Akasha Grimoire 是团队共享的 Agent Skill 合集，最佳使用环境是 **
 
 这套流程适合知识动画、品牌短片和 AI MV：先用最少的 smoke 暴露角色漂移、镜头不可控和声音遮蔽问题，再扩大生成规模。
 
-## 案例三：生图、生视频、生语音与生歌
+## 案例三：生图、生语音与生歌
 
 | 目标 | Skill 组合 | 已完成样例 |
 | --- | --- | --- |
-| 生图/改图 | `gpt-image-generation` / `grok-media-generation` + `game-asset-forge` | [麻将王 #230](https://github.com/lov-team/mahjong-game/issues/230) 先确认 12 名原创角色 brief 与小批量样张，再批量生成立绘，并验证 Godot import、12 条 `portrait_path`、序列化和旧 IP 负向审计 |
-| 生视频 | `seedance-video-generation` + `seedance-video-continuation` | [60 秒《一枚鸡蛋的幕后团队》](docs/cases/fanjingshan-eggs-behind-team.md) 由 4 段 × 15 秒 Seedance 2.0 竖屏动画组成，以真实尾部视频和前景遮挡维持连续性 |
+| 生图/改图 | `gpt-image-generation` + `game-asset-forge` | [麻将王 #230](https://github.com/lov-team/mahjong-game/issues/230) 先确认 12 名原创角色 brief 与小批量样张，再批量生成立绘，并验证 Godot import、12 条 `portrait_path`、序列化和旧 IP 负向审计 |
 | 生语音 | `fish-audio-speech` | 为《履卦·回身》选择中文女声、分段 TTS、合成 75 秒旁白，并用 STT/CER 回听检查可懂度 |
 | 生歌/配乐 | `suno-music-generation` | 生成《回身》歌曲与纯器乐 BGM，多候选下载后逐项执行 ffprobe、完整解码、响度、静音和 SHA-256 验收 |
 
@@ -227,13 +223,9 @@ done
 
 使用 $wechat-channels-talking-head 把这段手机口播剪成视频号成片：先做语义地图和防过剪粗剪，再按最终音轨生成字幕、信息卡、封面与发布包。
 
-使用 $seedance-video-continuation 从这个 MP4 的最后有效画面继续生成下一段，保持人物、场景和镜头方向一致，拼接后复验接缝。
-
 使用 $video-source-research 为这份镜头表检索 B-roll，下载采用项并输出带 ffprobe 元数据和 SHA-256 的 sources.json。
 
 使用 $game-asset-forge 为 2D 游戏制作一套透明背景角色动画帧，先 smoke 再批量。
-
-使用 $grok-media-generation 生成或编辑这段图片/视频，并验收下载后的真实文件。
 
 使用 $suno-music-generation 根据这段歌曲描述生成音乐，并下载所有候选结果。
 
@@ -250,7 +242,7 @@ done
 | --- | --- | --- |
 | 默认 new-api | `https://newapi.1234bot.com/v1` | 无需配置 Base URL；充值签票也支持 `llmapi.lovbrowser.com` 与 `llmapi-direct.lovbrowser.com` 官方入口；私有部署才用 `NEW_API_BASE_URL` 或 `--base-url` 覆盖 |
 | GPT Image | `LOVBROWSER_API_KEY` 或本地 `OPENAI_API_KEY` | 不把 key 写进命令参数、prompt、日志或仓库 |
-| Grok / Seedance / H3 / Kling / Gemini Omni | `LOVBROWSER_API_KEY` 或本地 `OPENAI_API_KEY` | 所有媒体 Skill 共用一把 Key；真实调用会计费，先做单个 smoke |
+| H3 / Kling / LatentSync / Gemini Omni | `LOVBROWSER_API_KEY` 或本地 `OPENAI_API_KEY` | 所有媒体 Skill 共用一把 Key；真实调用会计费，先做单个 smoke |
 | Suno / Fish Audio | `LOVBROWSER_API_KEY` 或 `OPENAI_API_KEY` | 真实调用会消耗额度；基础测试不调用外部服务 |
 | 官方主动/余额不足充值 | 运行 `python3 shared/akasha_recharge.py` 创建支付会话；金额在 LovBrowser 页面选择 | 主动充值不需要余额不足；仅官方 new-api；Agent 只给出可点击的 `publicPageUrl`，不显示二维码；不泄露 Key/票据 |
 | 视频剪辑与素材 | FFmpeg/ffprobe；网页下载另需 yt-dlp | macOS 可使用 `brew install ffmpeg yt-dlp`；下载后仍必须探测媒体并记录来源与哈希 |

@@ -4,7 +4,7 @@
 
 **Turn successful Agent collaboration into reusable team capabilities.**
 
-[![Agent Skills](https://img.shields.io/badge/Agent_Skills-27-6C5CE7?style=flat-square)](#capability-catalog)
+[![Agent Skills](https://img.shields.io/badge/Agent_Skills-24-6C5CE7?style=flat-square)](#capability-catalog)
 [![Best on Codex App](https://img.shields.io/badge/Best_on-Codex_App-111827?style=flat-square)](#capability-catalog)
 [![Languages](https://img.shields.io/badge/Languages-中文_·_English_·_日本語-2D9CDB?style=flat-square)](#)
 [![Source of Truth](https://img.shields.io/badge/Source_of_Truth-Git-2EA44F?style=flat-square)](#why-use-it)
@@ -18,11 +18,11 @@
 
 Akasha Grimoire is a team-shared collection of Agent Skills, best used in **Codex App**. It packages task boundaries, tool facts, execution scripts, low-noise waiting, and independent acceptance into installable capabilities so Agents can guess less, avoid repeated polling, and deliver with evidence in real projects. Individual Skills also work with other compatible Agents and CLIs.
 
-> **Want to try image, video, speech, and music generation right away?** Register at [LovBrowser](https://lovbrowser.com) and add credits. Akasha Grimoire connects to `https://newapi.1234bot.com/v1` by default. One new-api key unlocks GPT Image, Grok, Seedance, MiniMax H3 Max/H3, Kling, Gemini Omni, Fish Audio, and Suno without configuring a separate Base URL for each service.
+> **Want to try image, video, speech, and music generation right away?** Register at [LovBrowser](https://lovbrowser.com) and add credits. Akasha Grimoire connects to `https://newapi.1234bot.com/v1` by default. One new-api key unlocks GPT Image, MiniMax H3 Max/H3, Kling, Gemini Omni, Fish Audio, and Suno without configuring a separate Base URL for each service.
 
 ## Get started in one minute
 
-1. In Codex, directly ask GPT Image, Grok, Seedance, MiniMax H3 Max/H3, Kling, Gemini Omni, Fish Audio, or Suno to perform a media task.
+1. In Codex, directly ask GPT Image, MiniMax H3 Max/H3, Kling, Gemini Omni, Fish Audio, or Suno to perform a media task.
 2. The Agent first validates the local `OPENAI_API_KEY` through `/v1/models` at the media Skill's own configured or default URL; the key is reused when valid, while `OPENAI_BASE_URL` is ignored.
 3. If that credential fails, the Agent validates the shared `LOVBROWSER_API_KEY` and user credential. Media-specific keys are ignored. Only if those also fail does it generate a LovBrowser device-authorization QR code plus a clickable link and short code.
 4. Scan it on your phone, register or sign in, and confirm the matching code. The local client polls, saves, validates, and resumes the original media task once. The real key never passes through the conversation, clipboard, or command arguments.
@@ -41,13 +41,13 @@ Legacy `NEW_API_API_KEY` and media-specific keys remain low-priority compatibili
 
 ## Capability catalog
 
-The repository currently contains **27 Skills**. Install just one or combine them into a complete pipeline spanning content understanding, media generation, editing QA, and multi-platform publishing.
+The repository currently contains **24 Skills**. Install just one or combine them into a complete pipeline spanning content understanding, media generation, editing QA, and multi-platform publishing.
 
 ### Recent updates
 
 - **Parallel content distribution**: `multi-platform-video-publishing` unifies account checks, platform-specific copy, uploads, ledgers, and remote verification across Douyin, Xiaohongshu, Bilibili, and WeChat Channels.
 - **UI benchmarking and visual convergence**: `ui-ux-imitation-development` and `design-tool-closed-loop` drive interface and layout convergence with same-viewport screenshots, translucent overlays, and difference hotspots.
-- **Expanded video capabilities**: new or improved support for Gemini Omni video editing, Seedance last-frame continuation, H3/Kling game promos, WeChat Channels talking-head editing (Fish STT forced alignment, Apple Vision encoded-frame geometry checks, and reference-anchored cover repair workflow), and second-by-second directing prompts.
+- **Expanded video capabilities**: new or improved support for Gemini Omni video editing, H3/Kling game promos, WeChat Channels talking-head editing (Fish STT forced alignment, Apple Vision encoded-frame geometry checks, and reference-anchored cover repair workflow), and second-by-second directing prompts.
 - **Remotion finishing engine**: `remotion-video-production` standardizes video-shotcraft shot recipes, exact demos, a traceable SFX manifest, deterministic rendering, and independent final Review.
 
 ### Credentials and entry point
@@ -76,8 +76,6 @@ The repository currently contains **27 Skills**. Install just one or combine the
 | [`video-qc`](skills/video-qc/) | Accept generated clips, previews, and finished videos | Full decode, black-frame/freeze/silence/loudness/subtitle checks, representative frames, and continuity Review |
 | [`wechat-channels-talking-head`](skills/wechat-channels-talking-head/) | Edit WeChat Channels monologues, interviews, and explainers | Semantic rough cut, word-level subtitles from the final audio, info cards/PiP, cover, publishing package, and anti-overcut verification |
 | [`article-to-short-video`](skills/article-to-short-video/) | Turn a Chinese long-form article or opinion piece into a title-led vertical Remotion video | Narration-page approval, layout and motion review, mixed-audio sample approval, voice-derived timing, semantic captions, and final acceptance |
-| [`seedance-video-generation`](skills/seedance-video-generation/) | Seedance text-to-video, image-to-video, first/last-frame, and multi-reference generation | Second-by-second directing prompts, model-level constraints, asynchronous polling, safe downloads, and output probing |
-| [`seedance-video-continuation`](skills/seedance-video-continuation/) | Continue from the final frame of an existing MP4 | Last-valid-frame extraction, first-frame continuation, continuity prompting, segment concatenation, and re-verification |
 | [`h3-kling-video-generation`](skills/h3-kling-video-generation/) | MiniMax H3 Max/H3 and Kling shots and game promos | T2V/I2V/reference-to-video, director-style prompts, 2D animation/MG/UI composition, model validation, and MP4 downloads |
 | [`minimax-h3-lip-sync`](skills/minimax-h3-lip-sync/) | Single-portrait and audio lip-sync talking-head video | MiniMax H3 Max lip-sync async generation, silence-based long-audio chunking and stitching, and MP4 validation |
 | [`latentsync-video-lip-sync`](skills/latentsync-video-lip-sync/) | Full-length talking-head lip-sync on real video backdrops | LatentSync video-to-video lip-sync, `pingpong` backdrop looping, silent CFR backdrop preparation, and MP4 validation |
@@ -86,7 +84,7 @@ The repository currently contains **27 Skills**. Install just one or combine the
 | [`gemini-omni-video-generation`](skills/gemini-omni-video-generation/) | Gemini Omni video generation and editing | Continue from public media or past tasks, job polling, MP4 validation, and unexpected-audio diagnosis |
 | [`multi-platform-video-publishing`](skills/multi-platform-video-publishing/) | Publish accepted videos to four platforms | Parallel account checks and uploads, platform-specific copy, SHA duplicate prevention, ledgers, remote-state verification, and recovery |
 
-When no finishing engine is specified, `video-production` first asks whether to use Remotion or a video model; an explicit request for Remotion, video-shotcraft, or a specific video model routes directly to that path. The video-model path chooses H3, Grok, or Seedance according to shot requirements; still visuals, narration, and music route to GPT Image, Fish Audio, and Suno respectively. Web video downloads additionally require `yt-dlp`, deterministic editing and QA require FFmpeg/ffprobe, and production distribution requires a signed-in `mpau` runtime.
+When no finishing engine is specified, `video-production` first asks whether to use Remotion or a video model; an explicit request for Remotion, video-shotcraft, or a specific video model routes directly to that path. The video-model path chooses H3, Kling, or Gemini Omni according to shot requirements; still visuals, narration, and music route to GPT Image, Fish Audio, and Suno respectively. Web video downloads additionally require `yt-dlp`, deterministic editing and QA require FFmpeg/ffprobe, and production distribution requires a signed-in `mpau` runtime.
 
 ### Image, game, and audio
 
@@ -94,7 +92,6 @@ When no finishing engine is specified, `video-production` first asks whether to 
 | --- | --- | --- |
 | [`game-asset-forge`](skills/game-asset-forge/) | Characters, scenes, UI, icons, tilesets, sprites, and animation frames | Asset contracts, smoke-before-batch, alpha/halo checks, character consistency, animation loops, and engine-import acceptance |
 | [`gpt-image-generation`](skills/gpt-image-generation/) | GPT Image or Gemini reference-based image generation/editing | Generations/edits, multi-reference composition, safe persistence, real format/dimension validation, and endpoint diagnosis |
-| [`grok-media-generation`](skills/grok-media-generation/) | Grok image/video generation and editing | Stable/preview endpoints, image editing, video-job polling, result parsing, and real-file acceptance |
 | [`fish-audio-speech`](skills/fish-audio-speech/) | TTS, STT, voice search/cloning, and character voices | Public/private voices, emotion control, per-character binding, timestamped transcription, and audio persistence |
 | [`suno-music-generation`](skills/suno-music-generation/) | Songs, lyrics, or instrumental music | Asynchronous jobs, silent local polling, multi-candidate audio/cover downloads, and per-item acceptance |
 | [`codex-live-voice`](skills/codex-live-voice/) | Real-time duplex voice through the new-api Codex gpt-live channel | WebRTC upstream audio + WebSocket event/audio channel, speakable-context TTS to WAV, link probing, and usage-based billing awareness |
@@ -142,12 +139,11 @@ Animation production is not “one prompt, one finished film.” `lov-anime` fir
 
 This workflow suits educational animation, brand shorts, and AI music videos: use the smallest possible smoke set to expose character drift, uncontrollable shots, and audio masking before scaling generation.
 
-## Case study 3: Image, video, speech, and music generation
+## Case study 3: Image, speech, and music generation
 
 | Goal | Skill combination | Completed example |
 | --- | --- | --- |
-| Generate/edit images | `gpt-image-generation` / `grok-media-generation` + `game-asset-forge` | [Mahjong King #230](https://github.com/lov-team/mahjong-game/issues/230) confirmed briefs and a small sample batch for 12 original characters before bulk portrait generation, then verified Godot imports, 12 `portrait_path` entries, serialization, and a negative audit for legacy IP |
-| Generate video | `seedance-video-generation` + `seedance-video-continuation` | [The Team Behind One Egg, 60 seconds](docs/cases/fanjingshan-eggs-behind-team.md) combines four 15-second Seedance 2.0 vertical animations, using real tail video and foreground occlusion to preserve continuity |
+| Generate/edit images | `gpt-image-generation` + `game-asset-forge` | [Mahjong King #230](https://github.com/lov-team/mahjong-game/issues/230) confirmed briefs and a small sample batch for 12 original characters before bulk portrait generation, then verified Godot imports, 12 `portrait_path` entries, serialization, and a negative audit for legacy IP |
 | Generate speech | `fish-audio-speech` | Selected a Chinese female voice for *Lü Hexagram · Turning Back*, generated segmented TTS, assembled 75 seconds of narration, and checked intelligibility by listening back with STT/CER |
 | Generate songs/music | `suno-music-generation` | Generated the *Turning Back* song and instrumental BGM, then ran ffprobe, full decode, loudness, silence, and SHA-256 acceptance on each downloaded candidate |
 
@@ -227,13 +223,9 @@ Use $remotion-video-production and the bundled video-shotcraft recipes to turn t
 
 Use $wechat-channels-talking-head to edit this phone monologue into a WeChat Channels video: build the semantic map and anti-overcut rough cut first, then generate subtitles, info cards, cover, and publishing package from the final audio.
 
-Use $seedance-video-continuation to generate the next segment from the last valid frame of this MP4, preserve the character, scene, and camera direction, concatenate it, and recheck the seam.
-
 Use $video-source-research to find B-roll for this shot list, download the selected assets, and output sources.json with ffprobe metadata and SHA-256.
 
 Use $game-asset-forge to create transparent-background character animation frames for a 2D game, smoke one first, then generate the batch.
-
-Use $grok-media-generation to generate or edit this image/video and accept the actual downloaded file.
 
 Use $suno-music-generation to generate music from this song description and download every candidate.
 
@@ -250,7 +242,7 @@ Use $ui-ux-imitation-development to align the current interface with this refere
 | --- | --- | --- |
 | Default new-api | `https://newapi.1234bot.com/v1` | No Base URL configuration required; recharge ticket signing also supports the official `llmapi.lovbrowser.com` and `llmapi-direct.lovbrowser.com` entry points; use `NEW_API_BASE_URL` or `--base-url` only for private deployments |
 | GPT Image | `LOVBROWSER_API_KEY` or local `OPENAI_API_KEY` | Never place keys in command arguments, prompts, logs, or the repository |
-| Grok / Seedance / H3 / Kling / Gemini Omni | `LOVBROWSER_API_KEY` or local `OPENAI_API_KEY` | All media Skills share one key; real calls are billed, so run one smoke first |
+| H3 / Kling / LatentSync / Gemini Omni | `LOVBROWSER_API_KEY` or local `OPENAI_API_KEY` | All media Skills share one key; real calls are billed, so run one smoke first |
 | Suno / Fish Audio | `LOVBROWSER_API_KEY` or `OPENAI_API_KEY` | Real calls consume credits; basic tests do not call external services |
 | Official proactive / low-balance recharge | Run `python3 shared/akasha_recharge.py` to create a payment session; choose the amount on the LovBrowser page | Proactive recharge does not require a low balance; official new-api only; the Agent returns only the clickable `publicPageUrl`, shows no QR code, and never leaks keys or tickets |
 | Video editing and sourcing | FFmpeg/ffprobe; yt-dlp additionally for web downloads | On macOS use `brew install ffmpeg yt-dlp`; after download, probe the media and record its source and hash |

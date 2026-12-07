@@ -4,7 +4,7 @@
 
 **一度の成功した Agent 協働を、チームが繰り返し使える能力へ。**
 
-[![Agent Skills](https://img.shields.io/badge/Agent_Skills-27-6C5CE7?style=flat-square)](#スキル一覧)
+[![Agent Skills](https://img.shields.io/badge/Agent_Skills-24-6C5CE7?style=flat-square)](#スキル一覧)
 [![Best on Codex App](https://img.shields.io/badge/Best_on-Codex_App-111827?style=flat-square)](#スキル一覧)
 [![Languages](https://img.shields.io/badge/Languages-中文_·_English_·_日本語-2D9CDB?style=flat-square)](#)
 [![Source of Truth](https://img.shields.io/badge/Source_of_Truth-Git-2EA44F?style=flat-square)](#利用する理由)
@@ -18,11 +18,11 @@
 
 Akasha Grimoire は、**Codex App** での利用に最適な、チーム共有の Agent Skill コレクションです。タスク境界、ツールの事実、実行スクリプト、低ノイズな待機、独立した受け入れ確認をインストール可能な能力としてまとめ、実プロジェクトで Agent の推測や反復ポーリングを減らし、証拠に基づく納品を実現します。個別の Skill は、ほかの互換 Agent や CLI でも利用できます。
 
-> **画像・動画・音声・音楽の生成をすぐに試したい場合：** [LovBrowser](https://lovbrowser.com) でアカウントを登録し、クレジットを追加してください。Akasha Grimoire は既定で `https://newapi.1234bot.com/v1` に接続します。1 つの new-api Key で GPT Image、Grok、Seedance、MiniMax H3 Max/H3、Kling、Gemini Omni、Fish Audio、Suno を利用でき、サービスごとの Base URL 設定は不要です。
+> **画像・動画・音声・音楽の生成をすぐに試したい場合：** [LovBrowser](https://lovbrowser.com) でアカウントを登録し、クレジットを追加してください。Akasha Grimoire は既定で `https://newapi.1234bot.com/v1` に接続します。1 つの new-api Key で GPT Image、MiniMax H3 Max/H3、Kling、Gemini Omni、Fish Audio、Suno を利用でき、サービスごとの Base URL 設定は不要です。
 
 ## 1 分で利用開始
 
-1. Codex で GPT Image、Grok、Seedance、MiniMax H3 Max/H3、Kling、Gemini Omni、Fish Audio、Suno にメディア処理を直接依頼します。
+1. Codex で GPT Image、MiniMax H3 Max/H3、Kling、Gemini Omni、Fish Audio、Suno にメディア処理を直接依頼します。
 2. Agent はメディア Skill 自身の設定済みまたは既定 URL の `/v1/models` でローカルの `OPENAI_API_KEY` を検証し、利用できれば Key を再利用します。`OPENAI_BASE_URL` は参照しません。
 3. 利用できない場合は共通の `LOVBROWSER_API_KEY` とユーザー認証情報を検証します。メディア固有の Key は参照しません。それらも失敗した場合にだけ LovBrowser のデバイス認証 QR コード、クリック可能なリンク、短いコードを生成します。
 4. スマートフォンでスキャンし、登録またはログインして同じコードを確認します。その後、ローカルクライアントがポーリング、保存、検証を行い、元のメディア処理を一度だけ再開します。実際の Key は会話、クリップボード、コマンド引数を通りません。
@@ -41,13 +41,13 @@ Akasha Grimoire は、**Codex App** での利用に最適な、チーム共有�
 
 ## スキル一覧
 
-リポジトリには現在 **27 個の Skill** があります。1 つだけ導入することも、コンテンツ理解、メディア生成、編集 QA、マルチプラットフォーム配信までを一体化したパイプラインとして組み合わせることもできます。
+リポジトリには現在 **24 個の Skill** があります。1 つだけ導入することも、コンテンツ理解、メディア生成、編集 QA、マルチプラットフォーム配信までを一体化したパイプラインとして組み合わせることもできます。
 
 ### 最近の更新
 
 - **コンテンツの並列配信**：`multi-platform-video-publishing` が Douyin、小紅書、Bilibili、WeChat Channels のアカウント確認、プラットフォーム別コピー、アップロード、台帳、リモート検証を統合しました。
 - **UI ベンチマークと視覚的収束**：`ui-ux-imitation-development` と `design-tool-closed-loop` が同一 viewport の screenshot、半透明 overlay、差分 hotspot で UI とデザインの収束を駆動します。
-- **動画機能の拡張**：Gemini Omni 動画編集、Seedance の最終フレーム継続、H3/Kling ゲーム PV、WeChat Channels の talking-head 編集（Fish STT 強制アライメント、Apple Vision 幾何検証、参照テンプレート cover 修復状態機械）、秒単位の演出 prompt を追加・強化しました。
+- **動画機能の拡張**：Gemini Omni 動画編集、H3/Kling ゲーム PV、WeChat Channels の talking-head 編集（Fish STT 強制アライメント、Apple Vision 幾何検証、参照テンプレート cover 修復状態機械）、秒単位の演出 prompt を追加・強化しました。
 - **Remotion 完成版 engine**：`remotion-video-production` が video-shotcraft の shot recipe、正確な Demo、追跡可能な SFX manifest、決定論的 render、独立した最終 Review を標準化します。
 
 ### 認証情報と入口
@@ -76,8 +76,6 @@ Akasha Grimoire は、**Codex App** での利用に最適な、チーム共有�
 | [`video-qc`](skills/video-qc/) | 生成 clip、preview、完成動画の受け入れ確認 | 全体 decode、黒画面/freeze/silence/loudness/subtitle 検査、代表 frame、連続性 Review |
 | [`wechat-channels-talking-head`](skills/wechat-channels-talking-head/) | WeChat Channels の口播、interview、解説動画を編集 | 意味ベースの rough cut、最終音声からの単語単位字幕、info card/PiP、cover、配信 package、過剰編集防止の再検証 |
 | [`article-to-short-video`](skills/article-to-short-video/) | 中国語の長文記事や論説をタイトル主導の Remotion 縦型動画へ変換 | ナレーション分割確認、ページ別レイアウトと動き、音声合成サンプル、実音声タイムライン、マルチトラック、完全な文の字幕、完成版確認 |
-| [`seedance-video-generation`](skills/seedance-video-generation/) | Seedance の text-to-video、image-to-video、first/last-frame、multi-reference 生成 | 秒単位の演出 prompt、model-level 制約、非同期 polling、安全な download、出力 probe |
-| [`seedance-video-continuation`](skills/seedance-video-continuation/) | 既存 MP4 の最終 frame から続きを生成 | 最後の有効 frame 抽出、first-frame continuation、連続性 prompt、segment 結合、再検証 |
 | [`h3-kling-video-generation`](skills/h3-kling-video-generation/) | MiniMax H3 Max/H3、Kling の shot とゲーム PV | T2V/I2V/reference-to-video、director-style prompt、2D animation/MG/UI 合成、model 検証、MP4 download |
 | [`minimax-h3-lip-sync`](skills/minimax-h3-lip-sync/) | 1 枚の人物画像と音声からリップシンク動画を生成 | MiniMax H3 Max lip-sync 非同期生成、長尺音声の無音分割と再結合、MP4 検証 |
 | [`latentsync-video-lip-sync`](skills/latentsync-video-lip-sync/) | 実写動画バックドロップと長尺音声によるリップシンク動画合成 | LatentSync video-to-video リップシンク、`pingpong` ループ、無音 CFR バックドロップ前処理、MP4 検証 |
@@ -86,7 +84,7 @@ Akasha Grimoire は、**Codex App** での利用に最適な、チーム共有�
 | [`gemini-omni-video-generation`](skills/gemini-omni-video-generation/) | Gemini Omni の動画生成と編集 | 公開素材や過去 task からの継続、job polling、MP4 検証、予期しない音声の診断 |
 | [`multi-platform-video-publishing`](skills/multi-platform-video-publishing/) | 受け入れ済み動画を四つのプラットフォームへ配信 | 並列 account check/upload、プラットフォーム別コピー、SHA 重複防止、台帳、remote status 検証、復旧 |
 
-完成版 engine が指定されていない場合、`video-production` は Remotion と動画 model のどちらを使うか先に確認します。Remotion、video-shotcraft、具体的な動画 model が明示されていれば、その route に直接入ります。動画 model route は shot の要件に応じて H3、Grok、Seedance を選びます。静止画、narration、music はそれぞれ GPT Image、Fish Audio、Suno へ振り分けます。Web 動画の取得には追加で `yt-dlp`、決定論的な編集と QA には FFmpeg/ffprobe、正式配信にはログイン済みの `mpau` runtime が必要です。
+完成版 engine が指定されていない場合、`video-production` は Remotion と動画 model のどちらを使うか先に確認します。Remotion、video-shotcraft、具体的な動画 model が明示されていれば、その route に直接入ります。動画 model route は shot の要件に応じて H3、Kling、Gemini Omni を選びます。静止画、narration、music はそれぞれ GPT Image、Fish Audio、Suno へ振り分けます。Web 動画の取得には追加で `yt-dlp`、決定論的な編集と QA には FFmpeg/ffprobe、正式配信にはログイン済みの `mpau` runtime が必要です。
 
 ### 画像・ゲーム・音声
 
@@ -94,7 +92,6 @@ Akasha Grimoire は、**Codex App** での利用に最適な、チーム共有�
 | --- | --- | --- |
 | [`game-asset-forge`](skills/game-asset-forge/) | キャラクター、scene、UI、icon、tileset、sprite、animation frame | asset 契約、batch 前の smoke、alpha/halo 検査、character 一貫性、animation loop、engine import の受け入れ確認 |
 | [`gpt-image-generation`](skills/gpt-image-generation/) | GPT Image または Gemini の参照画像による生成・編集 | generations/edits、multi-reference 合成、安全な保存、実 format/dimension 検証、endpoint 診断 |
-| [`grok-media-generation`](skills/grok-media-generation/) | Grok の画像・動画生成と編集 | stable/preview endpoint、画像編集、video job polling、結果解析、実 file の受け入れ確認 |
 | [`fish-audio-speech`](skills/fish-audio-speech/) | TTS、STT、voice 検索/cloning、character voice | public/private voice、感情制御、character ごとの binding、timestamp 付き転記、音声保存 |
 | [`suno-music-generation`](skills/suno-music-generation/) | song、lyrics、instrumental music | 非同期 job、ローカルでの無出力 polling、複数候補の音声/cover download、項目別受け入れ確認 |
 | [`codex-live-voice`](skills/codex-live-voice/) | new-api Codex gpt-live チャネル経由のリアルタイム双方向音声 | WebRTC 上り音声 + WebSocket イベント/音声チャネル、読み上げ TTS の WAV 保存、リンク診断 |
@@ -142,12 +139,11 @@ Akasha Grimoire は、**Codex App** での利用に最適な、チーム共有�
 
 この workflow は、教育アニメーション、ブランド短編、AI MV に適しています。最小限の smoke で character drift、制御困難な shot、audio masking を露出させてから生成規模を拡大します。
 
-## ケーススタディ3：画像・動画・音声・音楽の生成
+## ケーススタディ3：画像・音声・音楽の生成
 
 | 目的 | Skill の組み合わせ | 完了済みの例 |
 | --- | --- | --- |
-| 画像生成・編集 | `gpt-image-generation` / `grok-media-generation` + `game-asset-forge` | [Mahjong King #230](https://github.com/lov-team/mahjong-game/issues/230) で 12 人の original character の brief と小規模 sample batch を確認してから portrait を一括生成し、Godot import、12 個の `portrait_path`、serialization、旧 IP の negative audit を検証 |
-| 動画生成 | `seedance-video-generation` + `seedance-video-continuation` | [60 秒「一枚の卵を支えるチーム」](docs/cases/fanjingshan-eggs-behind-team.md) は 15 秒 × 4 本の Seedance 2.0 縦型 animation を組み合わせ、実際の末尾 video と前景の遮蔽で連続性を維持 |
+| 画像生成・編集 | `gpt-image-generation` + `game-asset-forge` | [Mahjong King #230](https://github.com/lov-team/mahjong-game/issues/230) で 12 人の original character の brief と小規模 sample batch を確認してから portrait を一括生成し、Godot import、12 個の `portrait_path`、serialization、旧 IP の negative audit を検証 |
 | 音声生成 | `fish-audio-speech` | 「履卦・回身」の中国語女性 voice を選び、分割 TTS を生成して 75 秒の narration を合成し、STT/CER を併用した聞き返しで明瞭度を確認 |
 | 歌・音楽生成 | `suno-music-generation` | 「回身」の song と instrumental BGM を生成し、download した各候補に ffprobe、全体 decode、loudness、silence、SHA-256 の受け入れ確認を実施 |
 
@@ -227,13 +223,9 @@ $remotion-video-production と内蔵 video-shotcraft recipe を使い、この�
 
 $wechat-channels-talking-head を使ってこのスマートフォン口播を WeChat Channels 動画に編集してください。先に意味 map と過剰編集防止の rough cut を作り、最終音声から字幕、info card、cover、配信 package を生成してください。
 
-$seedance-video-continuation を使ってこの MP4 の最後の有効 frame から次の segment を生成し、character、scene、camera direction を維持し、結合後に seam を再検証してください。
-
 $video-source-research を使ってこの shot list 用の B-roll を検索し、採用 asset を download して、ffprobe metadata と SHA-256 を含む sources.json を出力してください。
 
 $game-asset-forge を使って 2D ゲーム用の透明背景 character animation frame を作り、最初に 1 件 smoke してから batch 生成してください。
-
-$grok-media-generation を使ってこの画像/動画を生成または編集し、download した実 file を受け入れ確認してください。
 
 $suno-music-generation を使ってこの song description から music を生成し、すべての候補を download してください。
 
@@ -250,7 +242,7 @@ $ui-ux-imitation-development を使って現在の interface をこの参照画�
 | --- | --- | --- |
 | 既定 new-api | `https://newapi.1234bot.com/v1` | Base URL の設定は不要。recharge ticket の署名は公式入口 `llmapi.lovbrowser.com` と `llmapi-direct.lovbrowser.com` にも対応。private deployment の場合だけ `NEW_API_BASE_URL` または `--base-url` で上書き |
 | GPT Image | `LOVBROWSER_API_KEY` またはローカル `OPENAI_API_KEY` | Key を command argument、prompt、log、repository に保存しない |
-| Grok / Seedance / H3 / Kling / Gemini Omni | `LOVBROWSER_API_KEY` またはローカル `OPENAI_API_KEY` | すべてのメディア Skill が同じ Key を共有。実行前に 1 件 smoke を行う |
+| H3 / Kling / LatentSync / Gemini Omni | `LOVBROWSER_API_KEY` またはローカル `OPENAI_API_KEY` | すべてのメディア Skill が同じ Key を共有。実行前に 1 件 smoke を行う |
 | Suno / Fish Audio | `LOVBROWSER_API_KEY` または `OPENAI_API_KEY` | 実際の呼び出しは credit を消費。基本 test では外部 service を呼び出さない |
 | 公式の自主／残高不足 recharge | `python3 shared/akasha_recharge.py` で payment session を作成し、LovBrowser page で金額を選択 | 自主 recharge に残高不足は不要。公式 new-api のみ。Agent はクリック可能な `publicPageUrl` だけを返し、QR code は表示せず、Key/ticket を漏らさない |
 | 動画編集と素材取得 | FFmpeg/ffprobe。Web download には追加で yt-dlp | macOS では `brew install ffmpeg yt-dlp` を使用。download 後も media を probe し、source と hash を記録 |

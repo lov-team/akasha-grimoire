@@ -441,12 +441,10 @@ class MediaIntegrationTests(unittest.TestCase):
         credentials._ACTIVE_CREDENTIAL = None
         credentials._VALIDATED_CREDENTIALS.clear()
 
-    def test_all_six_media_entries_use_the_shared_bootstrap(self):
+    def test_all_media_entries_use_the_shared_bootstrap(self):
         root = Path(__file__).resolve().parents[1]
         cases = [
             ("gpt_image_bootstrap_test", root / "skills/gpt-image-generation/scripts/generate_openai_image.py", "_api_key"),
-            ("grok_bootstrap_test", root / "skills/grok-media-generation/scripts/grok_media.py", "read_api_key"),
-            ("seedance_bootstrap_test", root / "skills/seedance-video-generation/scripts/seedance_video.py", "read_api_key"),
             ("h3_kling_video_bootstrap_test", root / "skills/h3-kling-video-generation/scripts/video_generation.py", "read_api_key"),
             ("fish_bootstrap_test", root / "skills/fish-audio-speech/scripts/fish_audio.py", "_api_key"),
             ("suno_bootstrap_test", root / "skills/suno-music-generation/scripts/suno_music.py", "_api_key"),
