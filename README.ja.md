@@ -4,7 +4,7 @@
 
 **一度の成功した Agent 協働を、チームが繰り返し使える能力へ。**
 
-[![Agent Skills](https://img.shields.io/badge/Agent_Skills-24-6C5CE7?style=flat-square)](#スキル一覧)
+[![Agent Skills](https://img.shields.io/badge/Agent_Skills-25-6C5CE7?style=flat-square)](#スキル一覧)
 [![Best on Codex App](https://img.shields.io/badge/Best_on-Codex_App-111827?style=flat-square)](#スキル一覧)
 [![Languages](https://img.shields.io/badge/Languages-中文_·_English_·_日本語-2D9CDB?style=flat-square)](#)
 [![Source of Truth](https://img.shields.io/badge/Source_of_Truth-Git-2EA44F?style=flat-square)](#利用する理由)
@@ -41,7 +41,7 @@ Akasha Grimoire は、**Codex App** での利用に最適な、チーム共有�
 
 ## スキル一覧
 
-リポジトリには現在 **24 個の Skill** があります。1 つだけ導入することも、コンテンツ理解、メディア生成、編集 QA、マルチプラットフォーム配信までを一体化したパイプラインとして組み合わせることもできます。
+リポジトリには現在 **25 個の Skill** があります。1 つだけ導入することも、コンテンツ理解、メディア生成、編集 QA、マルチプラットフォーム配信までを一体化したパイプラインとして組み合わせることもできます。
 
 ### 最近の更新
 
@@ -61,6 +61,7 @@ Akasha Grimoire は、**Codex App** での利用に最適な、チーム共有�
 | Skill | 主な用途 | 中核機能 |
 | --- | --- | --- |
 | [`content-pipeline`](skills/content-pipeline/) | 中国語のアイデア、記事、資料から小紅書形式の画像投稿パッケージを制作 | コンテンツ契約、出典調査、コピー、内容 map、HTML/CSS card、必要時の画像生成、モバイル QA |
+| [`instagram-atmosphere-posters`](skills/instagram-atmosphere-posters/) | 短い依頼文から Instagram 用の縦長画像（4:5）を制作 | 構図を決め、`gpt-image-generation` で背景を生成し、手書き風の注釈を配置。中国語のノート画像もローカルで作成可能 |
 
 `content-pipeline` 単体でテキスト中心の HTML/CSS card を制作できます。写真やイラストを生成する場合は、`gpt-image-generation` と `akasha-key-setup` も導入してください。
 

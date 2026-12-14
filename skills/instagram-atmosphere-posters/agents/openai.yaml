@@ -1,0 +1,7 @@
+interface:
+  display_name: "Instagram 氛围感配图"
+  short_description: "从简短产品需求生成氛围摄影与手写笔记风 Instagram 图片"
+  icon_small: "./assets/icon-128.png"
+  icon_large: "./assets/icon-512.png"
+  brand_color: "#DC7137"
+  default_prompt: "使用 $instagram-atmosphere-posters，把我的产品宣传需求做成一组有氛围感的 Instagram 配图。"
