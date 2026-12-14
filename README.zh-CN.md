@@ -4,7 +4,7 @@
 
 **把一次成功的 Agent 协作，沉淀成团队可以反复调用的能力。**
 
-[![Agent Skills](https://img.shields.io/badge/Agent_Skills-24-6C5CE7?style=flat-square)](#能力目录)
+[![Agent Skills](https://img.shields.io/badge/Agent_Skills-25-6C5CE7?style=flat-square)](#能力目录)
 [![Best on Codex App](https://img.shields.io/badge/Best_on-Codex_App-111827?style=flat-square)](#能力目录)
 [![Languages](https://img.shields.io/badge/Languages-中文_·_English_·_日本語-2D9CDB?style=flat-square)](#)
 [![Source of Truth](https://img.shields.io/badge/Source_of_Truth-Git-2EA44F?style=flat-square)](#为什么使用)
@@ -41,7 +41,7 @@ Akasha Grimoire 是团队共享的 Agent Skill 合集，最佳使用环境是 **
 
 ## 能力目录
 
-仓库当前包含 **24 个 Skill**。可以只安装一个，也可以组合成从内容理解、媒体生成、剪辑 QA 到多平台发布的完整流水线。
+仓库当前包含 **25 个 Skill**。可以只安装一个，也可以组合成从内容理解、媒体生成、剪辑 QA 到多平台发布的完整流水线。
 
 ### 最近更新
 
@@ -61,6 +61,7 @@ Akasha Grimoire 是团队共享的 Agent Skill 合集，最佳使用环境是 **
 | Skill | 适用场景 | 核心能力 |
 | --- | --- | --- |
 | [`content-pipeline`](skills/content-pipeline/) | 把中文想法、文章或资料制作成小红书式图文内容包 | 内容合同、来源研究、文案、内容地图、HTML/CSS 卡片、按需生图和移动端 QA |
+| [`instagram-atmosphere-posters`](skills/instagram-atmosphere-posters/) | 用几句话制作 Instagram 4:5 氛围图 | 规划构图，用 `gpt-image-generation` 生成摄影底图，再在本地排版手写批注，也可直接制作中文笔记图 |
 
 单独安装 `content-pipeline` 可完成纯文字 HTML/CSS 卡片；需要生成照片或插画时，同时安装 `gpt-image-generation` 和 `akasha-key-setup`。
 

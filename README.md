@@ -4,7 +4,7 @@
 
 **Turn successful Agent collaboration into reusable team capabilities.**
 
-[![Agent Skills](https://img.shields.io/badge/Agent_Skills-24-6C5CE7?style=flat-square)](#capability-catalog)
+[![Agent Skills](https://img.shields.io/badge/Agent_Skills-25-6C5CE7?style=flat-square)](#capability-catalog)
 [![Best on Codex App](https://img.shields.io/badge/Best_on-Codex_App-111827?style=flat-square)](#capability-catalog)
 [![Languages](https://img.shields.io/badge/Languages-中文_·_English_·_日本語-2D9CDB?style=flat-square)](#)
 [![Source of Truth](https://img.shields.io/badge/Source_of_Truth-Git-2EA44F?style=flat-square)](#why-use-it)
@@ -41,7 +41,7 @@ Legacy `NEW_API_API_KEY` and media-specific keys remain low-priority compatibili
 
 ## Capability catalog
 
-The repository currently contains **24 Skills**. Install just one or combine them into a complete pipeline spanning content understanding, media generation, editing QA, and multi-platform publishing.
+The repository currently contains **25 Skills**. Install just one or combine them into a complete pipeline spanning content understanding, media generation, editing QA, and multi-platform publishing.
 
 ### Recent updates
 
@@ -61,6 +61,7 @@ The repository currently contains **24 Skills**. Install just one or combine the
 | Skill | Use case | Core capabilities |
 | --- | --- | --- |
 | [`content-pipeline`](skills/content-pipeline/) | Turn Chinese ideas, articles, or source material into a Xiaohongshu-style image-post package | Content contract, source research, copy, content map, HTML/CSS cards, optional image generation, and mobile QA |
+| [`instagram-atmosphere-posters`](skills/instagram-atmosphere-posters/) | Create 4:5 Instagram posts from a short brief | Plan the shot, generate a background with `gpt-image-generation`, then add handwritten captions or typeset a Chinese note locally |
 
 `content-pipeline` alone can produce text-only HTML/CSS cards. To generate photos or illustrations, also install `gpt-image-generation` and `akasha-key-setup`.
 
